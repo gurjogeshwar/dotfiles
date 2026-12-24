@@ -84,11 +84,13 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
     // nothing shows until the cards know their spots, so they fade in where they stay
     let Some(spots) = spots(&theme, &monitor.name, &names, width, height, scale) else {
         return LayerWindow::new()
-            .width(Full)
-            .height(Full)
+            .width(1.0)
+            .height(1.0)
             .layer(Layer::Bottom)
             .namespace("floating-widgets")
-            .visible(false);
+            .click_through()
+            .visible(false)
+            .child(Rectangle::new().width(1.0).height(1.0));
     };
 
     // at startup the cards wait for the wallpaper to finish rising

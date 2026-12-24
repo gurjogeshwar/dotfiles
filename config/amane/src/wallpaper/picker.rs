@@ -85,6 +85,22 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         Box::new(carousel(&picker, screen_width, height))
     };
 
+    if !visible {
+        // Keep a 1x1 click-through surface while hidden so it cannot swallow
+        // pointer events on Hyprland before the first hide() commit.
+        return LayerWindow::new()
+            .width(1.0)
+            .height(1.0)
+            .anchor_vertical(Vertical::Middle)
+            .layer(Layer::Overlay)
+            .space(Zone::Ignore)
+            .keyboard(Keyboard::None)
+            .namespace("wallpaper-picker")
+            .click_through()
+            .visible(false)
+            .child(Rectangle::new().width(Parent).height(Parent).fill(Color::TRANSPARENT));
+    }
+
     let band = Stack::new(vec![Box::new(backdrop), Box::new(tint), content])
         .width(Parent)
         .height(Parent);
@@ -97,7 +113,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         .space(Zone::Ignore)
         .keyboard(keyboard)
         .namespace("wallpaper-picker")
-        .visible(visible)
+        .visible(true)
         .on_key(key_pressed)
         .child(
             Rectangle::new()
