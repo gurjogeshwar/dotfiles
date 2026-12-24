@@ -34,6 +34,7 @@ myLib.mkHomeModule {
       hyprpolkitagent
       google-chrome
       hypridle
+      hyprlock
       hyprpaper
       wl-clip-persist
     ];

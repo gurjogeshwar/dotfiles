@@ -10,10 +10,24 @@
   ];
 
   versionControl.git.enable = true;
-  terminal.rex.enable = true;
   cli.enable = true;
   cli.lazydocker.enable = true;
   cli.yazi.enable = true;
+  desktop = {
+    hyprland.enable = true;
+    vicinae.enable = true;
+    waybar.enable = true;
+    swaync.enable = true;
+    swayosd.enable = true;
+  };
+  network = {
+    impala.enable = true;
+    bluetui.enable = true;
+  };
+  terminal = {
+    ghostty.enable = true;
+    rex.enable = true;
+  };
   shell.zsh.enable = true;
   shell.tools = {
     enable = true;

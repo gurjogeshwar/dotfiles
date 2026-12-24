@@ -31,10 +31,11 @@
     openFirewall = true;
   };
 
-  # Enable the X11 windowing system.
+  # Enable the X11 windowing system (also used by SDDM / Plasma fallback).
   services.xserver.enable = true;
 
-  # Enable the KDE Plasma Desktop Environment.
+  # KDE Plasma is kept installed and configured as a fallback session.
+  # Hyprland is set as the default session by modules.nixos.desktop.hyprland.
   services.displayManager.sddm.enable = true;
   services.desktopManager.plasma6.enable = true;
 
@@ -132,6 +133,8 @@
     nixos = {
       docker.enable = true;
       nix.enable = true;
+      desktop.hyprland.enable = true;
+      security.enable = true;
     };
   };
 }
