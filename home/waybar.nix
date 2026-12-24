@@ -14,6 +14,7 @@ myLib.mkHomeModule {
       waybar
       networkmanagerapplet
       blueman
+      pavucontrol
       playerctl
       vivid
     ];
@@ -32,7 +33,6 @@ myLib.mkHomeModule {
       config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dotfiles/config/waybar";
 
     wayland.windowManager.hyprland.settings.exec-once = [
-      "waybar"
       "nm-applet"
       "blueman-applet"
     ];

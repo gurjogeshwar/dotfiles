@@ -3,7 +3,7 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("systemctl --user start hyprpolkitagent")
   hl.exec_cmd("hypridle")
   hl.exec_cmd("systemctl --user start vicinae.service")
-  hl.exec_cmd("waybar")
+  -- waybar is started by waybar.service (programs.waybar.systemd.enable); don't launch a second copy here.
   hl.exec_cmd("swayosd-server")
   hl.exec_cmd(
     "wl-clip-persist --clipboard regular --all-mime-type-regex '^(?!x-kde-passwordManagerHint).+'"

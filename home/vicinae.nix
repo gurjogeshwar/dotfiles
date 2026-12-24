@@ -98,7 +98,7 @@ myLib.mkHomeModule {
       "XDG_DATA_DIRS=${config.home.homeDirectory}/.nix-profile/share:/etc/profiles/per-user/${config.home.username}/share:/run/current-system/sw/share:/usr/share:${config.home.homeDirectory}/.local/share"
       "PATH=${
         lib.makeBinPath [ pkgs.pulseaudio ]
-      }:${pkgs.vicinae}/libexec/vicinae:${config.home.homeDirectory}/.nix-profile/bin:/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin:/run/wrappers/bin"
+      }:${pkgs.vicinae}/libexec/vicinae:${config.home.homeDirectory}/.nix-profile/bin:/etc/profiles/per-user/${config.home.username}/bin:/run/wrappers/bin:/run/current-system/sw/bin"
     ];
     home.packages = lib.mkIf pkgs.stdenv.hostPlatform.isLinux [ pkgs.pulseaudio ];
   };

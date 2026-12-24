@@ -32,8 +32,9 @@ hl.env("DIRENV_LOG_FORMAT", "")
 -- AQ_DRM_DEVICES helps with multiple GPUs
 hl.env("AQ_DRM_DEVICES", "/dev/dri/card2:/dev/dri/card1")
 
--- Make .desktop files available for launching apps from Hyprland
-hl.env("XDG_DATA_DIRS", "/usr/share:/usr/local/share:~/.local/share")
+-- XDG_DATA_DIRS is already set by NixOS to include the profile and system share
+-- directories (desktop entries and icon themes). Overwriting it here hides the
+-- icon themes from tray apps and breaks .desktop lookup.
 
 hl.config({
   cursor = {

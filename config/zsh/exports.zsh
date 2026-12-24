@@ -47,6 +47,13 @@ export EZA_CONFIG_DIR="$XDG_CONFIG_HOME/eza"
 export GOPATH="$XDG_CONFIG_HOME/go"
 
 # PATH
+# NixOS setuid helpers (sudo, su, passwd, ...) live in /run/wrappers/bin.
+# Launchers such as Vicinae may place /run/current-system/sw/bin first, where
+# the non-setuid store copy of sudo shadows the wrapper. Keep wrappers first.
+if [[ -d /run/wrappers/bin ]]; then
+  path=("/run/wrappers/bin" ${path:#/run/wrappers/bin})
+fi
+
 export PATH="$HOME/.local/bin":$PATH
 export PATH=$PATH:/usr/bin
 export PATH="$HOME/.npm/bin:$PATH"
