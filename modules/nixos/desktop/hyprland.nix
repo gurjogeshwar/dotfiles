@@ -1,6 +1,4 @@
 {
-  inputs,
-  pkgs,
   config,
   lib,
   ...
@@ -10,12 +8,12 @@ lib.mkModule {
   name = "nixos.desktop.hyprland";
   description = "NixOS Hyprland desktop environment";
   config = {
+    # Use nixpkgs' Hyprland and portal packages rather than the upstream
+    # flake input: nixpkgs builds are available from cache.nixos.org, while
+    # upstream flake revisions often build from source locally.
     programs.hyprland = {
       enable = true;
       withUWSM = true;
-      package = inputs.hyprland.packages."${pkgs.stdenv.hostPlatform.system}".hyprland;
-      portalPackage =
-        inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-hyprland;
     };
     services.displayManager.defaultSession = "hyprland";
   };
