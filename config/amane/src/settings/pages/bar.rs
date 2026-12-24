@@ -18,11 +18,18 @@ pub fn build(page: &mut Page) {
         "Height",
         "Adjust status bar height without changing its content scale",
         Range {
-            min: 32.0,
+            min: 28.0,
             max: 64.0,
             step: 2.0,
             label: slider::pixels,
         },
+    );
+
+    switch::add(
+        page,
+        "bar_transparent",
+        "Translucent glass bar",
+        "Float a macOS-style translucent bar with a subtle edge hairline",
     );
 
     switch::add(
@@ -42,20 +49,44 @@ pub fn build(page: &mut Page) {
 
     page.end_group();
 
-    switch::add(page, "bar_logo", "NixOS logo", "Show the power-menu launcher");
+    switch::add(page, "bar_logo", "Menu logo", "Show the power-menu launcher");
+    switch::add(
+        page,
+        "bar_active_window",
+        "Active application",
+        "Show the focused Hyprland window's app name",
+    );
     switch::add(page, "bar_workspaces", "Workspaces", "Show the workspace indicator");
     switch::add(page, "bar_workspace_name", "Workspace name", "Show the active workspace label");
-    switch::add(page, "bar_audio", "Audio controls", "Show output and microphone rings");
-    switch::add(page, "bar_media", "Media", "Show current media information");
-    switch::add(page, "bar_clock", "Clock and date", "Show time and date in the center section");
-    switch::add(page, "bar_battery", "Battery", "Show battery status");
-    switch::add(page, "bar_memory", "Memory", "Show memory usage");
+    switch::add(
+        page,
+        "bar_notch",
+        "Dynamic notch",
+        "Show the centered lickintosh notch for media, timer, and recording",
+    );
 
+    page.end_group();
+
+    switch::add(page, "bar_audio", "Volume", "Show output volume icon and percentage");
+    switch::add(page, "bar_media", "Media (classic mode)", "Show media pill when notch is off");
+    switch::add(page, "bar_battery", "Battery", "Show battery status");
+    switch::add(page, "bar_memory", "Memory", "Show memory usage ring");
+    switch::add(page, "bar_bluetooth", "Bluetooth", "Show Bluetooth quick toggle icon");
+    switch::add(page, "bar_wifi", "Wi-Fi", "Show live Wi-Fi / network signal icon");
+    switch::add(page, "bar_spotlight", "Spotlight search", "Show launcher search button");
+    switch::add(page, "bar_control_center", "Control Center", "Show Control Center button");
+    switch::add(page, "bar_clock", "Clock and date", "Show time and date in the bar");
+    switch::add(
+        page,
+        "bar_notif_badge",
+        "Notification badge",
+        "Show unread notification count pill next to the clock",
+    );
     switch::add(
         page,
         "bar_tray",
-        "System tray group",
-        "Show notifications, network, and Bluetooth shortcuts",
+        "Legacy notifications button",
+        "Fallback button when notch or clock is disabled",
     );
 
     page.end_group();

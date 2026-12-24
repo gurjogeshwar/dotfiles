@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use amane::Service;
 
 // every setting and the value it has until changed
-const DEFAULTS: [(&str, &str); 70] = [
+const DEFAULTS: [(&str, &str); 78] = [
     // appearance
     ("blur_strength", "1"),
     ("reduce_transparency", "false"),
@@ -20,19 +20,27 @@ const DEFAULTS: [(&str, &str); 70] = [
     ("follow_wallpaper", "true"),
     // bar
     ("bar_position", "top"),
-    ("bar_height", "40"),
+    ("bar_height", "34"),
     ("bar_auto_hide", "false"),
-    ("workspace_style", "pill"),
+    ("bar_transparent", "true"),
+    ("workspace_style", "numbers"),
     ("bar_logo", "true"),
+    ("bar_active_window", "true"),
     ("bar_workspaces", "true"),
-    ("bar_workspace_name", "true"),
+    ("bar_workspace_name", "false"),
+    ("bar_notch", "true"),
     ("bar_audio", "true"),
     ("bar_media", "true"),
     ("bar_clock", "true"),
     ("bar_battery", "true"),
-    ("bar_memory", "true"),
+    ("bar_memory", "false"),
+    ("bar_bluetooth", "true"),
+    ("bar_wifi", "true"),
+    ("bar_spotlight", "true"),
+    ("bar_control_center", "true"),
+    ("bar_notif_badge", "true"),
     ("bar_tray", "true"),
-    ("clock_24_hour", "false"),
+    ("clock_24_hour", "true"),
     ("clock_seconds", "false"),
     // launcher
     ("launcher_width", "620"),
