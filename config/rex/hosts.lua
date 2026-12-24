@@ -1,0 +1,19 @@
+-- Other Rex servers.
+--
+-- Use rex.host to keep a server list in the repository. A host added with
+-- `rex hosts add LABEL ENDPOINT` is stored in the account's home overlay
+-- instead, so it is shared by every device but is not versioned here.
+--
+-- Endpoints take the same forms as `--server`:
+--
+--   ssh://grax@atlas
+--   ssh://grax@192.168.24.30
+--   https://rex.example.ts.net
+--   unix:///Users/grax/Library/Application%20Support/rex/server.sock
+--
+-- Example:
+--
+-- rex.host({
+--   label = "hades",
+--   endpoint = "ssh://grax@192.168.24.30",
+-- })

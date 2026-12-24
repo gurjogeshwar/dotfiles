@@ -1,0 +1,62 @@
+{
+  myLib,
+  pkgs,
+  lib,
+  config,
+  ...
+}:
+let
+  nu-scripts = pkgs.fetchFromGitHub {
+    owner = "nushell";
+    repo = "nu_scripts";
+    rev = "e380c8a355b4340c26dc51c6be7bed78f87b0c71";
+    sha256 = "sha256-b2AeWiHRz1LbiGR1gOJHBV3H56QP7h8oSTzg+X4Shk8=";
+  };
+in
+myLib.mkHomeModule {
+  globalConfig = config;
+  name = "shell.nushell";
+  description = "Nushell terminal environment";
+  config = {
+    home.packages = with pkgs; [
+      bat
+      eza
+      fd
+      fzf
+      ripgrep
+      atuin
+      carapace
+      starship
+      zoxide
+      lazygit
+      tldr
+      vivid
+      yq
+    ];
+
+    xdg.enable = true;
+
+    programs.nushell = {
+      enable = true;
+      extraEnv = ''
+        $env.LOCAL_CONFIG_FILE = $"($nu.data-dir)/vendor/autoload/config.nu"
+        $env.NU_CONFIG_DIR = ($env.HOME | path join '.config/nushell')
+        $env.config.table.show_empty = false
+        $env.config.hooks.pre_prompt = (
+          $env.config.hooks.pre_prompt | append (source ${nu-scripts}/nu-hooks/nu-hooks/direnv/config.nu)
+        )
+        source ~/dotfiles/config/nushell/env.nu
+      '';
+      extraConfig = ''
+        source ${nu-scripts}/themes/nu-themes/catppuccin-mocha.nu
+        source ${nu-scripts}/custom-menus/zoxide-menu.nu
+        source ~/dotfiles/config/nushell/config.nu
+      '';
+    };
+
+    home.file.".config/nushell" = {
+      recursive = true;
+      source = ../../config/nushell;
+    };
+  };
+}

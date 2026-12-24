@@ -1,0 +1,4 @@
+std = "dotfiles"
+
+[lints]
+mixed_table = "allow"

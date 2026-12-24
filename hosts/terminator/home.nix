@@ -1,0 +1,61 @@
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
+{
+  imports = [
+    ../../home
+  ];
+
+  versionControl.git.enable = true;
+  terminal.rex.enable = true;
+  cli.enable = true;
+  cli.lazydocker.enable = true;
+  cli.yazi.enable = true;
+  shell.zsh.enable = true;
+  shell.tools = {
+    enable = true;
+    atuin.enable = true;
+    direnv.enable = true;
+  };
+
+  # Keep SOPS secrets enabled so secrets can be added later.
+  secrets.sops.enable = true;
+
+  home.username = "grax";
+  home.homeDirectory = "/home/grax";
+
+  home.packages = [ ];
+  home.file = { };
+
+  home.customDirs = [
+    ".config/sops/age"
+    "personal"
+    { "personal/media" = "Movies/media"; }
+    "personal/obsidian"
+    "personal/projects"
+    "personal/playground"
+    "workspace"
+    "workspace/docs"
+  ];
+
+  home.sessionVariables = {
+    XDG_CONFIG_HOME = "$HOME/.config";
+    SHELL = "${pkgs.zsh}/bin/zsh";
+  };
+
+  home.sessionPath = [
+    "$HOME/.nix-profile/bin"
+    "$HOME/.cargo/bin"
+  ];
+
+  xdg.userDirs = {
+    enable = true;
+    createDirectories = true;
+  };
+
+  programs.home-manager.enable = true;
+  home.stateVersion = "26.11";
+}

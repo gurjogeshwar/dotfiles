@@ -1,0 +1,31 @@
+[workspace]
+members  = [ "crates/gitprompt" ]
+resolver = "2"
+
+# Size and link-time optimisation. Smaller binary for the prompt helper.
+# Profiles must be declared at the workspace root.
+[profile.release]
+codegen-units = 1
+lto           = true
+opt-level     = "z"
+strip         = true
+
+# Lints live at the workspace root so they apply to every member.
+[workspace.lints.rust]
+missing_debug_implementations = "warn"
+unsafe_code                   = "forbid"
+
+[workspace.lints.clippy]
+all      = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+expect_used = "allow"
+unwrap_used = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+too_many_lines     = "allow"
+trivially_copy_pass_by_ref = "allow"
+cast_precision_loss = "allow"
+float_cmp = "allow"
+struct_excessive_bools = "allow"
+similar_names = "allow"

@@ -1,0 +1,8 @@
+keys:
+  - &grax age1pm2kwqydufpguzrka6t06nse3a6w29qh4c682lqdh92geupll3jsrav3fr
+
+creation_rules:
+  - path_regex: (secrets|hosts)/.*\.yaml$
+    key_groups:
+      - age:
+          - *grax

@@ -1,0 +1,19 @@
+{
+  pkgs,
+  inputs,
+  self,
+  ...
+}:
+{
+  imports = [
+    ./homebrew.nix
+    ./nanobrew.nix
+    ./macos-prerequisites.nix
+    ./settings.nix
+    ./packages.nix
+    ./fonts.nix
+    ./determinateNix.nix
+    ./nix.nix
+    ./usb-android-tethering.nix
+  ];
+}
