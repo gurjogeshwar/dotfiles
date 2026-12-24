@@ -122,6 +122,8 @@
     git
     zed-editor
     opencode
+    antigravity-cli
+    antigravity-ide
     ghostty
     google-chrome
   ];
@@ -132,7 +134,9 @@
     common.packages.enable = true;
     nixos = {
       docker.enable = true;
+      fonts.enable = true;
       nix.enable = true;
+      nixld.enable = true;
       desktop.hyprland.enable = true;
       security.enable = true;
     };
