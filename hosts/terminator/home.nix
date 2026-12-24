@@ -16,8 +16,12 @@
   desktop = {
     hyprland.enable = true;
     vicinae.enable = true;
-    waybar.enable = true;
-    swaync.enable = true;
+    amane = {
+      enable = true;
+      autostart = true;
+    };
+    waybar.enable = false;
+    swaync.enable = false;
     swayosd.enable = true;
   };
   network = {

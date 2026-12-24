@@ -20,6 +20,11 @@
   # Enable networking
   networking.networkmanager.enable = true;
 
+  # Hardware & power services used by amane (battery, bluetooth, power profiles)
+  services.upower.enable = true;
+  services.power-profiles-daemon.enable = true;
+  hardware.bluetooth.enable = true;
+
   # Enable OpenSSH (from the reference hades host config)
   services.openssh = {
     enable = true;
