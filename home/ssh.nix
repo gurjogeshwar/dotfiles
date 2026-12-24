@@ -28,6 +28,7 @@ myLib.mkHomeModule {
           ControlPersist = "10m";
         }
         // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+          # macOS gets its allowed signers from the SOPS secret module.
           UseKeychain = "yes";
         };
         "github.com" = {
@@ -37,6 +38,12 @@ myLib.mkHomeModule {
           IdentitiesOnly = true;
         };
       };
+    };
+
+    # Allowed signers for verifying SSH-signed commits locally. macOS gets
+    # this file from the SOPS secret module instead.
+    home.file.".ssh/allowed_signers" = lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) {
+      text = "jogi123678@gmail.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDZ/OtFV1UKFM2V2hkzOFmvPfZOYsHHlFtYLi42yNWBv jogi123678@gmail.com\n";
     };
   };
 }

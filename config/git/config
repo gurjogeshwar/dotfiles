@@ -1,9 +1,10 @@
 [user]
   name = gurjogeshwar
   email = jogi123678@gmail.com
+  signingkey = ~/.ssh/github
 
 [commit]
-  gpgsign = false
+  gpgsign = true
   template = ~/.config/git/template
 
 [core]
@@ -52,7 +53,7 @@
   followTags = true  # push also tags
 
 [tag]
-  gpgsign = false
+  gpgsign = true
 
 [gpg]
   format = ssh
