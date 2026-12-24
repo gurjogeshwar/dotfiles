@@ -341,6 +341,16 @@ fn icon(entry: &Entry, theme: &Theme) -> Rectangle {
     slot.fill(Image::contain(path).thumbnail(pixels, pixels))
 }
 
+pub fn toggle() {
+    let mut overlay = Overlay::write();
+
+    if overlay.launcher.shown {
+        overlay.launcher.hide();
+    } else {
+        show(&mut overlay);
+    }
+}
+
 pub fn ipc(arguments: &[String]) -> String {
     let command = arguments.first().map(String::as_str).unwrap_or("toggle");
 

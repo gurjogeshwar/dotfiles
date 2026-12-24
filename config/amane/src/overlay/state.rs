@@ -138,6 +138,26 @@ impl Overlay {
         utility::opened(&mut overlay);
     }
 
+    // opens the utility center straight onto one tab, or closes it if already showing that tab
+    pub fn toggle_utility_page(page: Page) {
+        let mut overlay = Self::write();
+
+        overlay.launcher.hide();
+        overlay.power_menu.hide();
+        overlay.control_center.hide();
+
+        if overlay.utility.shown && overlay.page == page {
+            utility::close(&mut overlay);
+
+            return;
+        }
+
+        overlay.page = page;
+        overlay.utility.show();
+
+        utility::opened(&mut overlay);
+    }
+
     pub fn toggle_control_center() {
         let mut overlay = Self::write();
 

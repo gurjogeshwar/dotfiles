@@ -110,6 +110,16 @@ impl Clock {
         format!("{weekday}, {day:02} {month} {year}")
     }
 
+    // compact macOS/lickintosh menu-bar date, like "Thu 24 Dec"
+    pub fn short_date(&self) -> String {
+        let days = self.local.div_euclid(SECONDS_PER_DAY);
+        let weekday = &WEEKDAYS[days.rem_euclid(7) as usize][..3];
+        let (_year, month, day) = civil_date(days);
+        let month = MONTHS[(month - 1) as usize];
+
+        format!("{weekday} {day} {month}")
+    }
+
     // year, month from 1 and day from 1
     pub fn today(&self) -> (i64, i64, i64) {
         let days = self.local.div_euclid(SECONDS_PER_DAY);
