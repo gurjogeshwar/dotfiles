@@ -1,4 +1,4 @@
--- Declarative roots, crucible template ordering, and interactive CLI presets
+-- Declarative roots, coffee template ordering, and interactive CLI presets
 -- used by project/directory/clone actions.
 
 return {
@@ -9,7 +9,8 @@ return {
     { label = "personal", path = "~/personal", detail = "general" },
   },
 
-  crucible_templates = {
+  coffee_templates = {
+    "default",
     "empty",
     "rust",
     "node",
@@ -17,12 +18,25 @@ return {
     "python",
     "uv",
     "go",
-    "nix",
     "zig",
     "deno",
     "elm",
     "c-cpp",
-    "default",
+    "java",
+    "kotlin",
+    "scala",
+    "jupyter",
+    "nix",
+    "shell",
+    "php",
+    "laravel-php",
+    "laravel-go",
+    "laravel-rust",
+    "nim",
+    "odin",
+    "elixir",
+    "swift",
+    "hash",
   },
 
   scaffold_commands = {

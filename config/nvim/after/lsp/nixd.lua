@@ -29,8 +29,8 @@ local function nixpkgs_expr(root)
   flake = builtins.getFlake %s;
   inputs = flake.inputs or { };
   overlays =
-    if inputs ? crucible && (inputs.crucible.overlays or { }) ? default
-    then [ inputs.crucible.overlays.default ]
+    if inputs ? coffee && (inputs.coffee.overlays or { }) ? default
+    then [ inputs.coffee.overlays.default ]
     else [ ];
 in
 if inputs ? nixpkgs
@@ -67,11 +67,11 @@ local function project_options(root)
   end
   local flake = "(builtins.getFlake " .. nix_string(flake_uri(root)) .. ")"
   return {
-    crucible = {
+    coffee = {
       expr = string.format(
         [[let
   inputs = %s.inputs or { };
-  lib = inputs.crucible.lib.${builtins.currentSystem} or { };
+  lib = inputs.coffee.lib.${builtins.currentSystem} or { };
 in
 lib.options or { }]],
         flake

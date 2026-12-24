@@ -102,23 +102,23 @@
         "type": "github"
       }
     },
-    "crucible": {
+    "coffee": {
       "inputs": {
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1797831866,
-        "narHash": "sha256-KTgpOnCfsL4XTsftM6uYu53P0G8mV1czVp3OywY3vm8=",
+        "lastModified": 1798107277,
+        "narHash": "sha256-2eUUearmOm5bBhNWVnLDp6iix4DrGble5VqdWYaECic=",
         "owner": "kiyors",
-        "repo": "crucible",
-        "rev": "3d041a016ee20e802ec86028d9dc8ec563665352",
+        "repo": "coffee",
+        "rev": "d52bb1f50343d23117fa5da1c00e8a98bd031232",
         "type": "github"
       },
       "original": {
         "owner": "kiyors",
-        "repo": "crucible",
+        "repo": "coffee",
         "type": "github"
       }
     },
@@ -1231,7 +1231,7 @@
       "inputs": {
         "amane": "amane",
         "betterfox": "betterfox",
-        "crucible": "crucible",
+        "coffee": "coffee",
         "determinate": "determinate",
         "disko": "disko",
         "home-manager": "home-manager",
