@@ -7,6 +7,7 @@
 {
   imports = [
     ../../home
+    ./secrets
   ];
 
   lang = {
