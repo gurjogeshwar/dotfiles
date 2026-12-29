@@ -9,6 +9,7 @@
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
     ../../modules
+    inputs.hex.nixosModules.hex
   ];
 
   # Bootloader.
@@ -36,13 +37,11 @@
     openFirewall = true;
   };
 
-  # Enable the X11 windowing system (also used by SDDM / Plasma fallback).
+  # Enable the X11 windowing system (used by SDDM).
   services.xserver.enable = true;
 
-  # KDE Plasma is kept installed and configured as a fallback session.
-  # Hyprland is set as the default session by modules.nixos.desktop.hyprland.
+  # Hyprland-only session (default set by modules.nixos.desktop.hyprland).
   services.displayManager.sddm.enable = true;
-  services.desktopManager.plasma6.enable = true;
 
   # Configure keymap in X11
   services.xserver.xkb = {
@@ -98,9 +97,6 @@
         "wheel"
         "docker"
       ];
-      packages = with pkgs; [
-        kdePackages.kate
-      ];
     };
   };
 
@@ -114,6 +110,9 @@
 
   # Install firefox.
   programs.firefox.enable = true;
+
+  # Local voice dictation (github:anomalyco/hex)
+  programs.hex.enable = true;
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;

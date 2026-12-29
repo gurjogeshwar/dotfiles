@@ -46,6 +46,13 @@
       url = "github:MystiaFin/amane";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    hex = {
+      url = "github:anomalyco/hex";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # Only used for Strata's flake source/metadata; the package itself is
+    # built from the official prebuilt release in pkgs/strata.nix.
+    strata.url = "github:lgse/strata";
     vicinae.url = "github:vicinaehq/vicinae";
     vicinae-extensions = {
       url = "github:vicinaehq/extensions";

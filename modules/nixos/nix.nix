@@ -33,8 +33,14 @@ lib.mkModule {
           "hyprland.cachix.org-1:G7vB76S94yH3766xZ1tTcs0H6Qh4/7i5v4u1tA1+39Y="
           "numtide.cachix.org-1:2ps1kLBUWjxIneOy1Ik6cQjb41X0iXVXeHigGmycPPE="
         ];
-        extra-substituters = [ "https://vicinae.cachix.org" ];
-        extra-trusted-public-keys = [ "vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc=" ];
+        extra-substituters = [
+          "https://vicinae.cachix.org"
+          "https://strata.cachix.org"
+        ];
+        extra-trusted-public-keys = [
+          "vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc="
+          "strata.cachix.org-1:XQpDy5O4pFmh+obrlLbSOyYdUetActO5nHEb6RjitJk="
+        ];
         builders-use-substitutes = true;
         max-jobs = 1;
         cores = 1;

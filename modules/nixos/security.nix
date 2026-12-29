@@ -5,7 +5,8 @@ lib.mkModule {
   description = "NixOS basic security settings";
   config = {
     security = {
-      pam.services.hyprlock.text = "auth include login";
+      # amane's lock screen authenticates through the standard `login` PAM
+      # service, so no separate hyprlock PAM entry is needed.
       rtkit.enable = true;
     };
   };

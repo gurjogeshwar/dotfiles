@@ -16,5 +16,9 @@ lib.mkModule {
       withUWSM = true;
     };
     services.displayManager.defaultSession = "hyprland";
+
+    # Needed by Strata (and other GTK/portal apps) for trash, recent files and
+    # network/SFTP/SMB mounts exposed by GVfs.
+    services.gvfs.enable = true;
   };
 }

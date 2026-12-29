@@ -15,19 +15,6 @@ let
   amaneSupported = pkgs.stdenv.hostPlatform.system == amaneSystem;
   amanePkg = inputs.amane.packages.${amaneSystem}.default;
 
-  # The command copies the library out of itself and runs `cargo` on every
-  # build, so the toolchain has to stay on PATH for as long as the config
-  # lives. The package wrapper only covers the process it starts, not the
-  # shell you run `amane compile` from.
-  # With lang.rust on, its toolchain is already on PATH; a second cargo and
-  # rustc in home.packages would collide with it.
-  buildRequirements =
-    lib.optionals (!config.lang.rust.enable) [
-      pkgs.cargo
-      pkgs.rustc
-    ]
-    ++ [ pkgs.pkg-config ];
-
   # Hard requirements. Without these the shell renders but misbehaves:
   # `magick` drives floating-widget placement analysis, `curl` fetches
   # weather and album art.
@@ -41,11 +28,14 @@ let
   optionalTools = with pkgs; [
     cava # control-centre visualiser
     ffmpeg # image/video/audio conversion
-    pulseaudio # pactl, for recording desktop + mic together
+    pulseaudio # pactl, for recording desktop + mic (the mixer uses amane's Audio API)
     wf-recorder # screen recording
-    libnotify # notify-send, for pomodoro and recorder alerts
+    libnotify # notify-send, for pomodoro, recorder and USB device alerts
     pipewire # pw-play, for pomodoro chimes
     dconf # GTK theme switching
+    hyprsunset # Night Shift warm color temperature toggle
+    mpvpaper # video / live wallpaper playback
+    playerctl # media key bindings
   ];
 
   # Everything below is gated on this one predicate: the module is enabled
@@ -61,13 +51,14 @@ in
 myLib.mkHomeModule {
   globalConfig = config;
   name = "desktop.amane";
-  description = "amane Rust desktop shell driven by the suzuha config";
+  description = "amane Rust desktop shell with the Hyprland/macOS-style config";
   config = {
     # Referencing the package on Darwin would force an x86_64-linux nixpkgs
     # evaluation for a shell that could never run.
-    home.packages = lib.optionals active (
-      [ amanePkg ] ++ buildRequirements ++ requiredTools ++ optionalTools
-    );
+    # The amane CLI wrapper carries its own cargo/rustc/pkg-config and link
+    # paths for building the shell, so the user session only needs the runtime
+    # helpers here.
+    home.packages = lib.optionals active ( [ amanePkg ] ++ requiredTools ++ optionalTools );
 
     # The shell source lives in the dotfiles checkout. It has to be an
     # out-of-store symlink: `amane compile` writes a generated Cargo.toml,
@@ -91,8 +82,9 @@ myLib.mkHomeModule {
     };
 
     # config/hypr/autostart.lua reads this and spawns `amane run`. The flag is
-    # opt-in because amane draws its own bar, notification daemon and lock
-    # screen, and those collide with waybar/swaync/hyprlock.
+    # opt-in because amane draws its own bar and notification daemon, and those
+    # collide with waybar and swaync. swayosd is intentionally kept: keybinds
+    # call swayosd-client for the volume/brightness OSD, which amane lacks.
     home.sessionVariables = lib.optionalAttrs autostarting {
       AMANE_AUTOSTART = "1";
     };
@@ -102,10 +94,7 @@ myLib.mkHomeModule {
         "desktop.amane.autostart is on and desktop.waybar is still enabled: both draw a top bar. Set desktop.waybar.enable = false to hand the bar over."
       ++
         lib.optional (autostarting && config.desktop.swaync.enable)
-          "desktop.amane.autostart is on and desktop.swaync is still enabled: both claim org.freedesktop.Notifications and only one wins, so notifications may land in swaync while amane's notification panel stays empty. Set desktop.swaync.enable = false to hand the daemon over."
-      ++
-        lib.optional (autostarting && config.desktop.swayosd.enable)
-          "desktop.amane.autostart is on and desktop.swayosd is still enabled: both draw a volume and brightness overlay. Set desktop.swayosd.enable = false to hand the overlay over.";
+          "desktop.amane.autostart is on and desktop.swaync is still enabled: both claim org.freedesktop.Notifications and only one wins, so notifications may land in swaync while amane's notification panel stays empty. Set desktop.swaync.enable = false to hand the daemon over.";
   };
 
   options.desktop.amane.autostart = myLib.mkBoolOpt false "Start the amane shell from Hyprland's autostart (needs AMANE_AUTOSTART in autostart.lua)";

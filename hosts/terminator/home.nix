@@ -10,9 +10,12 @@
   ];
 
   versionControl.git.enable = true;
-  cli.enable = true;
-  cli.lazydocker.enable = true;
-  cli.yazi.enable = true;
+  cli = {
+    enable = true;
+    lazydocker.enable = true;
+    yazi.enable = true;
+    tmux.enable = true;
+  };
   desktop = {
     hyprland.enable = true;
     vicinae.enable = true;
@@ -22,7 +25,8 @@
     };
     waybar.enable = false;
     swaync.enable = false;
-    swayosd.enable = true;
+    swayosd.enable = false;
+    fileManagers.enable = true;
   };
   network = {
     impala.enable = true;

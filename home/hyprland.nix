@@ -33,9 +33,8 @@ myLib.mkHomeModule {
       meson
       hyprpolkitagent
       google-chrome
+      # Idle timing only: amane supplies the lock screen and wallpaper layer.
       hypridle
-      hyprlock
-      hyprpaper
       wl-clip-persist
     ];
 
@@ -49,7 +48,6 @@ myLib.mkHomeModule {
     xdg.configFile."hypr/.luarc.json".enable = lib.mkForce false;
     xdg.configFile."hypr/hyprland.lua".enable = lib.mkForce false;
     xdg.configFile."hypr/hyprland.conf".enable = lib.mkForce false;
-    xdg.configFile."hypr/hyprlock.conf".enable = lib.mkForce false;
     xdg.configFile."hypr/hypridle.conf".enable = lib.mkForce false;
     xdg.configFile."hypr/autostart.lua".enable = lib.mkForce false;
     xdg.configFile."hypr/envs.lua".enable = lib.mkForce false;

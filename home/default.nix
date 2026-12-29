@@ -19,6 +19,7 @@
     ./swaync.nix
     ./swayosd.nix
     ./amane.nix
+    ./file-managers.nix
     ./aerospace.nix
     ./mpv.nix
     ./spicetify.nix

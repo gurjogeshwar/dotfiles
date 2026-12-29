@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798075927,
-        "narHash": "sha256-xHJe11GWUOPhqU3UJv/GEQGOEhjXZl9mbtOQxl42lMg=",
+        "lastModified": 1798437382,
+        "narHash": "sha256-mGKXcKCX2TWSfL7suQrGb1WvqJxUNZIrjRo3EL9k1T0=",
         "owner": "MystiaFin",
         "repo": "amane",
-        "rev": "0f4092a49227ccf64d82f1123ba0bb50effd9d26",
+        "rev": "03669cbb0c6fbe7960c5d62582742cda0ce82176",
         "type": "github"
       },
       "original": {
@@ -294,7 +294,49 @@
         "url": "https://flakehub.com/f/cachix/git-hooks.nix/0.1.941"
       }
     },
+    "hex": {
+      "inputs": {
+        "home-manager": "home-manager",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798280788,
+        "narHash": "sha256-+gRJEHu23DzmZdQEDk2Io2uAkTTclAK45lPO8kxls7k=",
+        "owner": "anomalyco",
+        "repo": "hex",
+        "rev": "bac78fb19ca08fd71068f5750e36e042e7acfe3f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "anomalyco",
+        "repo": "hex",
+        "type": "github"
+      }
+    },
     "home-manager": {
+      "inputs": {
+        "nixpkgs": [
+          "hex",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796401240,
+        "narHash": "sha256-glxniXYcE4w6t5i0SSfl2iRT1iNcT6n4J52KEZayFDA=",
+        "owner": "nix-community",
+        "repo": "home-manager",
+        "rev": "d1cf0f656eb69a0d2806b8ca8c58eeaabb71de7c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "home-manager",
+        "type": "github"
+      }
+    },
+    "home-manager_2": {
       "inputs": {
         "nixpkgs": [
           "nixpkgs"
@@ -315,7 +357,7 @@
         "type": "github"
       }
     },
-    "home-manager_2": {
+    "home-manager_3": {
       "inputs": {
         "nixpkgs": [
           "nixcord",
@@ -337,7 +379,7 @@
         "type": "github"
       }
     },
-    "home-manager_3": {
+    "home-manager_4": {
       "inputs": {
         "nixpkgs": [
           "zen-browser",
@@ -517,7 +559,7 @@
     },
     "nixcord": {
       "inputs": {
-        "home-manager": "home-manager_2",
+        "home-manager": "home-manager_3",
         "nix-darwin": "nix-darwin_2",
         "nixpkgs": "nixpkgs_3",
         "nixpkgs-ci": "nixpkgs-ci",
@@ -735,6 +777,22 @@
     },
     "nixpkgs_6": {
       "locked": {
+        "lastModified": 1795761588,
+        "narHash": "sha256-lyvlcjA/bJySrgwKiEoIYFNkDJM6aOck6/9gGRm9He4=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "78cc855faf4382e44b781c23bf9f456b924ef0e2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_7": {
+      "locked": {
         "lastModified": 1794042290,
         "narHash": "sha256-ziZn2PvCJE5JEEpqTdxXwJpPB+L3YqoCpTAMCzyaP3U=",
         "owner": "NixOS",
@@ -795,7 +853,8 @@
         "coffee": "coffee",
         "determinate": "determinate",
         "disko": "disko",
-        "home-manager": "home-manager",
+        "hex": "hex",
+        "home-manager": "home-manager_2",
         "homebrew-cask": "homebrew-cask",
         "homebrew-core": "homebrew-core",
         "nix-cachyos-kernel": "nix-cachyos-kernel",
@@ -809,6 +868,7 @@
         "rex": "rex",
         "sops-nix": "sops-nix",
         "spicetify-nix": "spicetify-nix",
+        "strata": "strata",
         "vicinae": "vicinae",
         "vicinae-extensions": "vicinae-extensions",
         "zen-browser": "zen-browser"
@@ -874,6 +934,24 @@
       "original": {
         "owner": "Gerg-L",
         "repo": "spicetify-nix",
+        "type": "github"
+      }
+    },
+    "strata": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_6"
+      },
+      "locked": {
+        "lastModified": 1798529122,
+        "narHash": "sha256-JHVZDMLTv7UoVca33pAyYhB2kSwXgM4N9ruj+Mq8oHA=",
+        "owner": "lgse",
+        "repo": "strata",
+        "rev": "bd2e8f3dfeedfc711dbd03b6c9c71f4bdc4405b9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "lgse",
+        "repo": "strata",
         "type": "github"
       }
     },
@@ -961,7 +1039,7 @@
     },
     "vicinae": {
       "inputs": {
-        "nixpkgs": "nixpkgs_6",
+        "nixpkgs": "nixpkgs_7",
         "numen": "numen",
         "soulver-cpp": "soulver-cpp",
         "systems": "systems_3"
@@ -1030,7 +1108,7 @@
     },
     "zen-browser": {
       "inputs": {
-        "home-manager": "home-manager_3",
+        "home-manager": "home-manager_4",
         "nixpkgs": [
           "nixpkgs"
         ]
