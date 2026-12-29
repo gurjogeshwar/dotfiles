@@ -30,6 +30,13 @@ myLib.mkHomeModule {
     };
 
     # Secondary file manager: fast, keyboard-first, with Space/F3 previews.
-    home.packages = [ pkgs.maia ];
+    # libarchive (bsdtar) powers archive browsing/extraction in Maia;
+    # p7zip (7z) adds .7z support and fast CLI extraction; unzip is a fallback.
+    home.packages = with pkgs; [
+      maia
+      libarchive
+      p7zip
+      unzip
+    ];
   };
 }
