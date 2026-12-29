@@ -119,20 +119,6 @@ pub fn monitors() -> Vec<HyprMonitor> {
     out
 }
 
-pub fn open_special_workspace() -> Option<String> {
-    let raw = amane::output("hyprctl monitors -j");
-    for obj in split_objects(&raw) {
-        if !json_bool(&obj, "focused").unwrap_or(false) {
-            continue;
-        }
-        let name = json_nested_string(&obj, "specialWorkspace", "name")?;
-        if !name.is_empty() {
-            return Some(name);
-        }
-    }
-    None
-}
-
 pub fn focus_workspace(index: i64) {
     eval(&format!(
         "local sp = hl.get_active_special_workspace(); if sp and sp.name and sp.name ~= \"\" then hl.dispatch(hl.dsp.workspace.toggle_special((sp.name:gsub(\"^special:\", \"\")))) end; hl.dispatch(hl.dsp.focus({{ workspace = {index} }}))"

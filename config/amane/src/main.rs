@@ -21,7 +21,6 @@ mod profile;
 mod recorder;
 mod screen_mask;
 mod settings;
-mod sidebar;
 mod switcher;
 mod theme;
 mod timers;
@@ -37,7 +36,6 @@ use dock::Dock;
 use integrations::Export;
 use lock_screen::Logind;
 use osd::Osd;
-use sidebar::Sidebar;
 use timers::Timers;
 use tray::Tray;
 use wallpaper::{Shuffle, Wallpaper};
@@ -76,9 +74,6 @@ fn main() {
     // watches StatusNotifierWatcher for tray items
     drop(Tray::read());
 
-    // tracks the macOS-style right-edge widget sidebar
-    drop(Sidebar::read());
-
     // writes the theme out to the programs turned on under integrations
     drop(Export::read());
 
@@ -96,7 +91,6 @@ fn main() {
         .window_per_monitor(overlay::dismiss::view)
         .window_per_monitor(overlay::view)
         .window_per_monitor(osd::view)
-        .window_per_monitor(sidebar::view)
         .window_per_monitor(switcher::view)
         .window_per_monitor(wallpaper::picker::view)
         .lock(lock_screen::view)
@@ -114,6 +108,5 @@ fn main() {
         .ipc("osd", osd::ipc)
         .ipc("toggle", toggles::ipc)
         .ipc("timer", timers::ipc)
-        .ipc("sidebar", sidebar::ipc)
         .run();
 }

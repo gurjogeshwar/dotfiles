@@ -16,8 +16,7 @@ use crate::theme::Theme;
 use crate::timers;
 use crate::toggles;
 
-// true macOS flush-top notch geometry
-const HEIGHT: f32 = 24.0;
+// true macOS compact activity pill geometry
 const IDLE_WIDTH: f32 = 116.0;
 const MEDIA_IDLE_WIDTH: f32 = 152.0;
 const MAX_PEEK_WIDTH: f32 = 276.0;
@@ -54,7 +53,14 @@ thread_local! {
 pub fn view(theme: &Theme, max_width: f32) -> Rectangle {
     let kind = current_kind();
     let hovered = HOVERED.get();
-    let peek = hovered && !matches!(kind, Kind::Idle);
+
+    // Don't draw a dead black block on the menu bar when nothing is active;
+    // only appear for media, recording, timer, stopwatch, alarm, or Game Mode.
+    if matches!(kind, Kind::Idle) {
+        return Rectangle::new().width(1.0).height(1.0);
+    }
+
+    let peek = hovered;
 
     let limit = max_width.min(MAX_PEEK_WIDTH).max(IDLE_WIDTH);
 
@@ -120,17 +126,14 @@ pub fn view(theme: &Theme, max_width: f32) -> Rectangle {
 
     Rectangle::new()
         .width(width)
-        .height(HEIGHT)
-        .radius_top_left(0.0)
-        .radius_top_right(0.0)
-        .radius_bottom_left(12.0)
-        .radius_bottom_right(12.0)
+        .height(22.0)
+        .radius(Full)
         .fill(NOTCH_BG)
         .shadow(
             Shadow::drop(Color::BLACK)
-                .opacity(0.24)
+                .opacity(0.28)
                 .blur(6.0)
-                .offset(0.0, 2.0),
+                .offset(0.0, 1.0),
         )
         .clip()
         .cursor(Pointer)

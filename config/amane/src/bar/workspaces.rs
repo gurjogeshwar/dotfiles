@@ -152,9 +152,9 @@ fn strip(monitor: &Monitor, workspaces: &[&Workspace], theme: &Theme, style: &st
     let layers = Stack::new(vec![Box::new(Row::new(slots).gap(SLOT_GAP).align(Center)), highlight]);
 
     let strip_bg = if theme.light {
-        Color::rgba(0x00, 0x00, 0x00, 18)
+        Color::rgba(0x00, 0x00, 0x00, 22)
     } else {
-        Color::rgba(0xff, 0xff, 0xff, 26)
+        Color::rgba(0x00, 0x00, 0x00, 64)
     };
 
     Rectangle::new()

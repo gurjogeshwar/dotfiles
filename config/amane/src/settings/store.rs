@@ -69,7 +69,7 @@ const DEFAULTS: [(&str, &str); 87] = [
     ("animation_speed", "1"),
     ("reduce_motion", "false"),
     // floating widgets
-    ("floating_visibility", "desktop"),
+    ("floating_visibility", "hidden"),
     ("floating_scale", "1"),
     ("floating_opacity", "1"),
     ("floating_lock_placement", "false"),

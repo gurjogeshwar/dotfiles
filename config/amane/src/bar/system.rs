@@ -28,7 +28,6 @@ const WIFI_4: &str = "󰤨";
 const BT_ON: &str = "󰂯";
 const BT_CONNECTED: &str = "󰂱";
 const BT_OFF: &str = "󰂲";
-const CONTROL_CENTER_ICON: &str = "󰕮";
 const RECORDING_DOT: &str = "\u{f0765}";
 
 const RING_SIZE: f32 = 20.0;

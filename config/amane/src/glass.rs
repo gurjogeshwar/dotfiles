@@ -4,16 +4,16 @@ use amane::{Color, Parent, Rectangle};
 
 use crate::theme::{self, Theme};
 
-// Clean neutral macOS Tahoe frost over compositor blur
+// Clean dark-neutral macOS menu bar frost over compositor blur
 const LIGHT_FILL: f32 = 0.42;
-const DARK_FILL: f32 = 0.28;
+const DARK_FILL: f32 = 0.36;
 
-// Subtle bottom hairline and highlight edge
-const LIGHT_HIGHLIGHT: f32 = 0.26;
-const DARK_HIGHLIGHT: f32 = 0.24;
+// Very subtle bottom edge line without harsh glowing seam
+const LIGHT_HIGHLIGHT: f32 = 0.18;
+const DARK_HIGHLIGHT: f32 = 0.12;
 
-// Minimal refraction tint so the wallpaper reads naturally through the glass
-const TINT: f32 = 0.05;
+// Minimal tint so the bar stays neutral across bright wallpapers
+const TINT: f32 = 0.02;
 
 /*
  * the glass background of the bar. The layer uses the `amane-bar` namespace,

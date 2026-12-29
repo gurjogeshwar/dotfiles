@@ -72,12 +72,10 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
     let third = monitor.width as f32 / 3.0;
 
     let middle = if show_notch {
-        // True MacBook notch sits flush against the top edge of the menu bar
-        let v_align: amane::Align = if bottom { amane::End.into() } else { amane::Start.into() };
         Rectangle::new()
             .width(third)
             .height(Parent)
-            .align_child(AlignCenter, v_align)
+            .align_child(AlignCenter, AlignCenter)
             .child(notch::view(&theme, third - 16.0))
     } else {
         Rectangle::new()
