@@ -38,6 +38,15 @@ myLib.mkHomeModule {
       wl-clip-persist
     ];
 
+    home.pointerCursor = {
+      enable = true;
+      name = "macOS";
+      package = pkgs.apple-cursor;
+      size = 24;
+      gtk.enable = true;
+      x11.enable = true;
+    };
+
     dconf.settings."org/gnome/desktop/interface" = {
       color-scheme = "prefer-dark";
       gtk-theme = "Adwaita-dark";

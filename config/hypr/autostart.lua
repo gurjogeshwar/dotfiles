@@ -4,7 +4,7 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("hypridle")
   hl.exec_cmd("systemctl --user start vicinae.service")
   -- waybar is started by waybar.service (programs.waybar.systemd.enable); don't launch a second copy here.
-  hl.exec_cmd("hyprctl setcursor MacOS-Tahoe-Cursor 24")
+  hl.exec_cmd("hyprctl setcursor macOS 24")
   hl.exec_cmd(
     "wl-clip-persist --clipboard regular --all-mime-type-regex '^(?!x-kde-passwordManagerHint).+'"
   )
