@@ -28,6 +28,7 @@
     swayosd.enable = false;
     fileManagers.enable = true;
   };
+  media.spicetify.enable = true;
   network = {
     impala.enable = true;
     bluetui.enable = true;

@@ -16,12 +16,24 @@ myLib.mkHomeModule {
   config = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     programs.spicetify = {
       enable = true;
-      theme = spicePkgs.themes.catppuccin;
-      colorScheme = "mocha";
+      # Required so Spicetify Marketplace can install/switch themes in-app
+      theme = {
+        name = "marketplace";
+        src = pkgs.writeTextDir "color.ini" "";
+        injectCss = true;
+        injectThemeJs = true;
+        replaceColors = true;
+        homeConfig = true;
+        overwriteAssets = false;
+      };
 
       enabledExtensions = with spicePkgs.extensions; [
         shuffle
         keyboardShortcut
+      ];
+
+      enabledCustomApps = with spicePkgs.apps; [
+        marketplace
       ];
     };
   };
