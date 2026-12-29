@@ -106,27 +106,77 @@ return {
     -- Valid flavours are: 'latte', 'frappe', 'macchiato', 'mocha'
     local dark_flavour = "mocha"
     local light_flavour = "latte"
+    local amane = require("kiyo.utils.amane")
 
-    vim.g.catppuccin_flavour = vim.o.background == "light" and light_flavour or dark_flavour
+    -- amane's Neovim integration writes a wallpaper-derived Catppuccin palette
+    -- (plus light/dark and ui colors) to ~/.local/state/amane/nvim-palette.lua.
+    -- When it exists, override catppuccin's palette with it and match the
+    -- shell's light/dark mode; otherwise keep stock Catppuccin as before.
+    local applying = false
+    local function apply()
+      if applying then
+        return
+      end
+      applying = true
 
-    require("catppuccin").setup(opts) -- pass the opts to the plugin
+      local palette = amane.read()
+      local setup_opts = vim.deepcopy(opts)
+      local flavour
+
+      if palette then
+        local colors = vim.deepcopy(palette.palette)
+        setup_opts.color_overrides = {
+          latte = colors,
+          frappe = colors,
+          macchiato = colors,
+          mocha = colors,
+        }
+        flavour = palette.light and "latte" or "mocha"
+        setup_opts.flavour = flavour
+        local background = palette.light and "light" or "dark"
+        if vim.o.background ~= background then
+          vim.o.background = background
+        end
+      else
+        flavour = vim.o.background == "light" and light_flavour or dark_flavour
+        setup_opts.flavour = flavour
+      end
+
+      vim.g.catppuccin_flavour = flavour
+      require("catppuccin").setup(setup_opts)
+      vim.cmd.colorscheme("catppuccin-nvim")
+
+      applying = false
+    end
+
+    apply()
 
     local autocmd = vim.api.nvim_create_autocmd
     local augroup = vim.api.nvim_create_augroup
 
     local group = augroup("custom_catppuccin_hooks", { clear = true })
 
-    -- Switch colorscheme flavours on background setting change.
+    -- Switch flavors on background change; when amane's palette is active the
+    -- shell's light/dark mode decides, so only refresh without changing it.
     autocmd("OptionSet", {
       group = group,
       pattern = "background",
       callback = function()
-        if vim.g.colors_name == "catppuccin" then
-          vim.cmd.Catppuccin(vim.v.option_new == "light" and light_flavour or dark_flavour)
+        if vim.startswith(vim.g.colors_name or "", "catppuccin") then
+          if amane.read() then
+            apply()
+          else
+            vim.cmd.Catppuccin(vim.v.option_new == "light" and light_flavour or dark_flavour)
+          end
         end
       end,
     })
 
-    vim.cmd.colorscheme("catppuccin-nvim")
+    -- Recolor open editors when amane changes the wallpaper palette.
+    amane.watch(function()
+      if vim.startswith(vim.g.colors_name or "", "catppuccin") then
+        apply()
+      end
+    end)
   end,
 }

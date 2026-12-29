@@ -31,6 +31,22 @@ M.colors = {
   crust = "#11111b",
 }
 
+-- When amane's Neovim integration is active, follow the wallpaper-derived
+-- palette for the status line's hardcoded accents too.
+do
+  local ok, amane = pcall(require, "kiyo.utils.amane")
+  if ok then
+    local palette = amane.read()
+    if palette and palette.palette then
+      for name, color in pairs(palette.palette) do
+        if type(color) == "string" then
+          M.colors[name] = color
+        end
+      end
+    end
+  end
+end
+
 -- Separator component
 function M.separator()
   return {
