@@ -107,8 +107,12 @@
 
   programs.zsh.enable = true;
 
-  # Disable automatic login for security (recommended for servers)
-  services.displayManager.autoLogin.enable = false;
+  # Auto-login to Hyprland so amane immediately takes over with its lock screen.
+  # Logging out still returns to SDDM (relogin defaults to false).
+  services.displayManager.autoLogin = {
+    enable = true;
+    user = "grax";
+  };
 
   # Install firefox.
   programs.firefox.enable = true;

@@ -18,10 +18,11 @@ hl.on("hyprland.start", function()
   -- dotfiles/config/amane. Left off by default because amane draws its own
   -- bar and notification daemon, which would sit on top of waybar and swaync.
   -- `amane run` only starts the last `amane compile`, so compile automatically
-  -- on first boot when the cached binary does not exist yet.
+  -- on first boot when the cached binary does not exist yet. Lock immediately
+  -- once amane's IPC socket is up so auto-login shows the amane lock screen.
   if os.getenv("AMANE_AUTOSTART") == "1" then
     hl.exec_cmd(
-      [[sh -c 'bin="${XDG_CACHE_HOME:-$HOME/.cache}/amane/amane-shell"; if [ ! -x "$bin" ]; then amane compile; fi && exec amane run']]
+      [[sh -c 'bin="${XDG_CACHE_HOME:-$HOME/.cache}/amane/amane-shell"; if [ ! -x "$bin" ]; then amane compile; fi || exit 1; (i=0; while [ "$i" -lt 75 ]; do [ "$(amane ipc call lock 2>/dev/null)" = "ok" ] && exit 0; sleep 0.2; i=$((i + 1)); done) & exec amane run']]
     )
   end
 end)
