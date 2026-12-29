@@ -6,8 +6,8 @@ use amane::Service;
 use crate::motion::{self, Glide};
 use crate::settings::Settings;
 
-// the formats amane can decode
-const EXTENSIONS: [&str; 3] = ["png", "jpg", "jpeg"];
+// static images + video wallpapers (video playback handed off to mpvpaper)
+const EXTENSIONS: [&str; 6] = ["png", "jpg", "jpeg", "mp4", "webm", "mkv"];
 
 // how long the cards take to slide one place
 const SLIDE: u64 = 320;

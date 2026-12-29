@@ -83,13 +83,14 @@ pub enum Page {
     Bar,
     Behavior,
     Floating,
+    Displays,
     Weather,
     Integrations,
     About,
 }
 
 // every page in the list's order, with its icon, label and the line under its title
-const PAGES: [(Page, &str, &str, &str); 11] = [
+const PAGES: [(Page, &str, &str, &str); 12] = [
     (Page::User, "󰀄", "User info", "Choose the name and profile picture shown on the lock screen."),
     (Page::Appearance, "󰍹", "Appearance", "Tune the shell's surfaces and blur."),
     (
@@ -108,7 +109,7 @@ const PAGES: [(Page, &str, &str, &str); 11] = [
         Page::Wallpaper,
         "󰸉",
         "Wallpaper",
-        "Choose the source directory, transitions, shuffle, and palette behavior.",
+        "Choose the source directory, transitions, and shuffle behavior.",
     ),
     (
         Page::Bar,
@@ -127,6 +128,12 @@ const PAGES: [(Page, &str, &str, &str); 11] = [
         "󰖲",
         "Floating widgets",
         "Control desktop-only visibility, placement, scale, opacity, and cards.",
+    ),
+    (
+        Page::Displays,
+        "󰍹",
+        "Displays",
+        "Inspect Hyprland monitors, adjust scaling live, and save monitors.lua.",
     ),
     (
         Page::Weather,

@@ -3,12 +3,13 @@ pub mod picker;
 mod reveal;
 mod shuffle;
 mod state;
+pub mod video;
 
 use std::sync::atomic::Ordering;
 
 use amane::{
     Color, Full, Image, Layer, LayerWindow, Monitor, Parent, Rectangle, Service, Shadow, Stack,
-    Zone, children,
+    Zone,
 };
 
 use crate::bar;
@@ -32,6 +33,18 @@ const SHADOW_BLUR: f32 = 8.0;
 // under everything, taking no clicks; niri also shows it behind the overview
 pub fn view(monitor: &Monitor) -> LayerWindow {
     let theme = theme::current();
+
+    if video::active() {
+        return LayerWindow::new()
+            .width(1.0)
+            .height(1.0)
+            .layer(Layer::Background)
+            .space(Zone::Ignore)
+            .namespace("wallpaper")
+            .click_through()
+            .visible(false)
+            .child(Rectangle::new().width(Parent).height(Parent).fill(Color::TRANSPARENT));
+    }
 
     let wallpaper = Wallpaper::read();
 
@@ -82,20 +95,31 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         }
     }
 
-    // pressed into the area below the bar, so its edge reads as the screen's edge
-    let shadow = Rectangle::new()
-        .width(Parent)
-        .height(height - bar::reserved())
-        .translate(0.0, bar::reserved_top())
-        .radius(SCREEN_RADIUS)
-        .shadow(Shadow::inner(SHADOW).blur(SHADOW_BLUR))
-        .opacity(curtain.items.value());
+    let settings = Settings::read();
+    let glass_bar = settings.flag("bar_transparent") && !settings.flag("reduce_transparency");
+    drop(settings);
+
+    let mut stack_children: Vec<Box<dyn amane::Widget>> = vec![Box::new(backdrop), Box::new(frame)];
+
+    if !glass_bar {
+        // pressed into the area below the bar, so its edge reads as the screen's edge
+        let shadow = Rectangle::new()
+            .width(Parent)
+            .height(height - bar::reserved())
+            .translate(0.0, bar::reserved_top())
+            .radius(SCREEN_RADIUS)
+            .shadow(Shadow::inner(SHADOW).blur(SHADOW_BLUR))
+            .opacity(curtain.items.value());
+        stack_children.push(Box::new(shadow));
+    }
 
     let dim = Rectangle::new()
         .width(Parent)
         .height(Parent)
         .fill(Color::rgba(0, 0, 0, lock_screen::DIM))
         .opacity(curtain.dark.value());
+
+    stack_children.push(Box::new(dim));
 
     LayerWindow::new()
         .width(Full)
@@ -104,5 +128,5 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         .space(Zone::Ignore)
         .namespace("wallpaper")
         .click_through()
-        .child(Stack::new(children![backdrop, frame, shadow, dim]).width(Parent).height(Parent))
+        .child(Stack::new(stack_children).width(Parent).height(Parent))
 }

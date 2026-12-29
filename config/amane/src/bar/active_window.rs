@@ -49,7 +49,12 @@ impl Service for ActiveWindow {
                 }
             } else if line.starts_with("activewindowv2>>")
                 || line.starts_with("closewindow>>")
+                || line.starts_with("openwindow>>")
+                || line.starts_with("movewindow>>")
                 || line.starts_with("workspace>>")
+                || line.starts_with("workspacev2>>")
+                || line.starts_with("activespecial>>")
+                || line.starts_with("activespecialv2>>")
                 || line.starts_with("focusedmon>>")
             {
                 let (fallback, current) = {

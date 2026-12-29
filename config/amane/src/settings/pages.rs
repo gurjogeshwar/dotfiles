@@ -3,6 +3,7 @@ mod appearance;
 mod bar;
 mod behavior;
 mod colors;
+mod displays;
 mod floating;
 mod integrations;
 mod launcher;
@@ -26,6 +27,7 @@ pub fn build(shown: Shown, page: &mut Page) {
         Shown::Bar => bar::build(page),
         Shown::Behavior => behavior::build(page),
         Shown::Floating => floating::build(page),
+        Shown::Displays => displays::build(page),
         Shown::Weather => weather::build(page),
         Shown::Integrations => integrations::build(page),
         Shown::About => about::build(page),

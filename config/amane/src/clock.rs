@@ -127,6 +127,23 @@ impl Clock {
         civil_date(days)
     }
 
+    pub fn weekday_name(&self) -> &'static str {
+        let days = self.local.div_euclid(SECONDS_PER_DAY);
+        WEEKDAYS[days.rem_euclid(7) as usize]
+    }
+
+    pub fn local_secs(&self) -> i64 {
+        self.local
+    }
+
+    pub fn offset_secs(&self) -> i64 {
+        self.offset
+    }
+
+    pub fn utc_secs(&self) -> i64 {
+        self.local - self.offset
+    }
+
     // 24 hour time of some other moment, like "21:05" for when a notification came
     pub fn hours_minutes(&self, moment: SystemTime) -> String {
         let since_epoch = moment

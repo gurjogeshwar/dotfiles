@@ -20,7 +20,7 @@ pub fn build(page: &mut Page) {
         page,
         "reduce_transparency",
         "Reduce transparency",
-        "Solid wallpaper picker background with no blur",
+        "Opaque bar and solid wallpaper picker background with no blur",
     );
 
     page.end_group();

@@ -1,5 +1,6 @@
 mod hsl;
 mod mode;
+pub mod oklch;
 mod scheme;
 
 use amane::{Color, Palette, Service};

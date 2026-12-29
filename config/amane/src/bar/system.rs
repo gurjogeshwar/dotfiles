@@ -13,7 +13,9 @@ use crate::motion::{self, Glide};
 use crate::overlay::{Overlay, utility::Page};
 use crate::recorder;
 use crate::settings::Settings;
-use crate::theme::Theme;
+use crate::theme::{self, Theme};
+use crate::toggles::Toggles;
+use crate::tray::{self, Tray};
 
 // nerd font glyphs matching lickintosh StatusArea.qml
 const MEMORY_ICON: &str = "󰍛";
@@ -26,7 +28,6 @@ const WIFI_4: &str = "󰤨";
 const BT_ON: &str = "󰂯";
 const BT_CONNECTED: &str = "󰂱";
 const BT_OFF: &str = "󰂲";
-const SEARCH_ICON: &str = "󰍉";
 const CONTROL_CENTER_ICON: &str = "󰕮";
 const RECORDING_DOT: &str = "\u{f0765}";
 
@@ -36,8 +37,8 @@ const RING_THICKNESS: f32 = 2.6;
 // wheel step for volume scrolling
 const STEP: i32 = 5;
 
-// matches lickintosh TopBar.qml themeMargin: 20 (with row gap 14)
-const EDGE: f32 = 6.0;
+// sleek macOS menu bar right spacing
+const EDGE: f32 = 10.0;
 
 // milliseconds the recording pill takes to open and close when the notch is disabled
 const RECORDING_DURATION: u64 = 420;
@@ -56,7 +57,6 @@ pub fn view(theme: &Theme, width: f32) -> Row {
     let show_memory = settings.flag("bar_memory");
     let show_bluetooth = settings.flag("bar_bluetooth");
     let show_wifi = settings.flag("bar_wifi");
-    let show_spotlight = settings.flag("bar_spotlight");
     let show_cc = settings.flag("bar_control_center");
     let show_clock = settings.flag("bar_clock");
     let show_badge = settings.flag("bar_notif_badge");
@@ -78,6 +78,27 @@ pub fn view(theme: &Theme, width: f32) -> Row {
         items.push(Box::new(volume(theme)));
     }
 
+    {
+        let toggles = Toggles::read();
+        if toggles.keep_awake {
+            items.push(Box::new(icon_button("󰅶", 14.0, theme.accent, |_| {
+                crate::toggles::toggle_keep_awake();
+            })));
+        }
+        if toggles.night_shift {
+            items.push(Box::new(icon_button("󰖔", 14.0, theme.accent, |_| {
+                crate::toggles::toggle_night_shift();
+            })));
+        }
+    }
+
+    for item in Tray::read().items.iter().take(4) {
+        let service = item.service.clone();
+        items.push(Box::new(icon_button(item.icon_glyph, 13.0, theme.secondary_text, move |_| {
+            tray::activate(&service);
+        })));
+    }
+
     if show_battery
         && let Some(battery) = battery(theme)
     {
@@ -96,19 +117,8 @@ pub fn view(theme: &Theme, width: f32) -> Row {
         items.push(Box::new(wifi(theme)));
     }
 
-    if show_spotlight {
-        items.push(Box::new(icon_button(SEARCH_ICON, 15.0, theme.text, |_| {
-            crate::overlay::launcher::toggle();
-        })));
-    }
-
     if show_cc {
-        items.push(Box::new(icon_button(
-            CONTROL_CENTER_ICON,
-            15.0,
-            theme.text,
-            |_| Overlay::toggle_control_center(),
-        )));
+        items.push(Box::new(control_center_button(theme)));
     }
 
     // show clock + notification badge like lickintosh's StatusArea;
@@ -124,7 +134,7 @@ pub fn view(theme: &Theme, width: f32) -> Row {
     Row::new(items)
         .width(width)
         .height(Parent)
-        .gap(14.0)
+        .gap(12.0)
         .justify(End)
         .align(Center)
 }
@@ -184,6 +194,7 @@ fn volume_icon(volume: u8, muted: bool) -> &'static str {
     }
 }
 
+// Authentic macOS horizontal battery capsule with live charge fill + tiny nub
 fn battery(theme: &Theme) -> Option<Row> {
     let battery = Battery::read();
 
@@ -194,27 +205,89 @@ fn battery(theme: &Theme) -> Option<Row> {
     let percent = battery.percent();
     let charging = battery.charging();
 
-    let color = if charging {
-        theme.success
+    let fill_color = if charging {
+        Color::rgb(0x30, 0xd1, 0x58)
     } else if percent <= 20 {
-        theme.danger
+        Color::rgb(0xff, 0x45, 0x3a)
     } else {
         theme.text
     };
 
-    let icon = Text::new(battery_icon(percent, charging))
-        .size(16.0)
-        .font(fonts::NERD)
-        .tight()
-        .color(color);
+    let body_w = 22.0;
+    let body_h = 11.0;
+    let inner_w = (body_w - 4.0) * (f32::from(percent) / 100.0).clamp(0.08, 1.0);
+
+    let outline = Rectangle::new()
+        .width(body_w)
+        .height(body_h)
+        .radius(3.0)
+        .border(1.0, theme::with_opacity(theme.text, 0.55))
+        .padding(Padding {
+            top: 2.0,
+            right: 2.0,
+            bottom: 2.0,
+            left: 2.0,
+        })
+        .align_child(amane::Start, Center)
+        .child(
+            Rectangle::new()
+                .width(inner_w)
+                .height(body_h - 4.0)
+                .radius(1.5)
+                .fill(fill_color),
+        );
+
+    let nub = Rectangle::new()
+        .width(2.0)
+        .height(4.5)
+        .radius(1.0)
+        .fill(theme::with_opacity(theme.text, 0.55));
+
+    let glyph = Row::new(children![outline, nub]).gap(1.5).align(Center);
 
     let text = Text::new(format!("{percent}%"))
-        .size(12.0)
+        .size(11.5)
         .font(fonts::BODY)
         .weight(Weight::Medium)
         .color(theme.text);
 
-    Some(Row::new(children![icon, text]).gap(4.0).align(Center))
+    Some(Row::new(children![text, glyph]).gap(5.0).align(Center))
+}
+
+// Iconic macOS two-toggle-sliders Control Center button
+fn control_center_button(theme: &Theme) -> Rectangle {
+    let fg = theme::with_opacity(theme.text, 0.92);
+    let dim = theme::with_opacity(theme.text, 0.35);
+
+    let top_row = Rectangle::new()
+        .width(14.0)
+        .height(6.0)
+        .radius(Full)
+        .border(1.0, dim)
+        .align_child(amane::Start, Center)
+        .child(Rectangle::new().width(6.0).height(6.0).radius(Full).fill(fg));
+
+    let bot_row = Rectangle::new()
+        .width(14.0)
+        .height(6.0)
+        .radius(Full)
+        .fill(fg)
+        .align_child(End, Center)
+        .child(
+            Rectangle::new()
+                .width(4.5)
+                .height(4.5)
+                .radius(Full)
+                .fill(Color::rgb(0x18, 0x18, 0x18)),
+        );
+
+    Rectangle::new()
+        .width(22.0)
+        .height(22.0)
+        .cursor(Pointer)
+        .on_click(|_| Overlay::toggle_control_center())
+        .align_child(Center, Center)
+        .child(amane::Column::new(children![top_row, bot_row]).gap(2.0).align(Center))
 }
 
 fn battery_icon(percent: u8, charging: bool) -> &'static str {

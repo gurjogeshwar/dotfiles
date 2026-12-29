@@ -59,7 +59,11 @@ impl Service for Wallpaper {
     fn new() -> Self {
         let path = read_selection();
 
-        Palette::write().open(&path, PALETTE_SIZE);
+        super::video::sync(&path);
+
+        if !super::video::is_video(&path) {
+            Palette::write().open(&path, PALETTE_SIZE);
+        }
 
         Self {
             shown: path.clone(),
@@ -86,12 +90,20 @@ impl Service for Wallpaper {
                 continue;
             }
 
+            super::video::sync(&path);
+
             // with following turned off the colors stay those of an earlier wallpaper
-            if Settings::read().flag("follow_wallpaper") {
+            if !super::video::is_video(&path) && Settings::read().flag("follow_wallpaper") {
                 Palette::write().open(&path, PALETTE_SIZE);
             }
 
             Self::write().path = path.clone();
+
+            if super::video::is_video(&path) {
+                Self::write().shown = path;
+                Self::write().incoming = None;
+                continue;
+            }
 
             reveal(path);
         }

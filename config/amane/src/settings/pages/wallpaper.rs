@@ -53,12 +53,5 @@ pub fn build(page: &mut Page) {
         },
     );
 
-    switch::add(
-        page,
-        "follow_wallpaper",
-        "Update colors with wallpaper",
-        "Rebuild the dynamic palette after a wallpaper change",
-    );
-
     page.end_group();
 }

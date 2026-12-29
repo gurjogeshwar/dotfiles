@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use amane::Service;
 
 // every setting and the value it has until changed
-const DEFAULTS: [(&str, &str); 78] = [
+const DEFAULTS: [(&str, &str); 87] = [
     // appearance
     ("blur_strength", "1"),
     ("reduce_transparency", "false"),
@@ -26,6 +26,7 @@ const DEFAULTS: [(&str, &str); 78] = [
     ("workspace_style", "numbers"),
     ("bar_logo", "true"),
     ("bar_active_window", "true"),
+    ("bar_global_menu", "true"),
     ("bar_workspaces", "true"),
     ("bar_workspace_name", "false"),
     ("bar_notch", "true"),
@@ -36,7 +37,6 @@ const DEFAULTS: [(&str, &str); 78] = [
     ("bar_memory", "false"),
     ("bar_bluetooth", "true"),
     ("bar_wifi", "true"),
-    ("bar_spotlight", "true"),
     ("bar_control_center", "true"),
     ("bar_notif_badge", "true"),
     ("bar_tray", "true"),
@@ -55,6 +55,7 @@ const DEFAULTS: [(&str, &str); 78] = [
     ("command_wallpapers", "true"),
     ("command_converter", "true"),
     ("command_pomodoro", "true"),
+    ("command_mixer", "true"),
     // wallpaper
     ("wallpaper_folder", "~/Pictures/Wallpapers"),
     ("wallpaper_transition", "circle"),
@@ -90,10 +91,19 @@ const DEFAULTS: [(&str, &str); 78] = [
     ("integration_gtk", "false"),
     ("integration_terminal", "false"),
     ("integration_tmux", "false"),
+    ("integration_neovim", "false"),
     ("integration_vesktop", "false"),
     ("integration_spotify", "false"),
     ("integration_btop", "false"),
     ("integration_cava", "false"),
+    // dock, osd, desktop icons, and lock extras
+    ("dock_enabled", "true"),
+    ("dock_auto_hide", "true"),
+    ("dock_size", "48"),
+    ("dock_pinned", "ghostty,google-chrome,maia,zed,obsidian,spotify"),
+    ("osd_enabled", "true"),
+    ("desktop_icons_enabled", "true"),
+    ("lock_clock_style", "classic"),
 ];
 
 /*

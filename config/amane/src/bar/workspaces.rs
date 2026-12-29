@@ -4,24 +4,25 @@ use amane::{
 };
 
 use super::active_window::ActiveWindow;
+use super::global_menu;
 use super::{motion, star};
 use crate::fonts;
 use crate::overlay::Overlay;
 use crate::settings::Settings;
 use crate::theme::Theme;
 
-// logo and inactive dot; active star is drawn in star.rs
-const LOGO: &str = "\u{f1105}";
+// Apple menu logo and inactive dot; active star is drawn in star.rs
+const LOGO: &str = "\u{f179}";
 const INACTIVE: &str = "\u{f444}";
 
 // compact macOS-friendly workspace strip
-const SLOT: f32 = 22.0;
-const SLOT_GAP: f32 = 3.0;
-const STRIP_HEIGHT: f32 = 26.0;
-const STRIP_PADDING: f32 = 3.0;
+const SLOT: f32 = 20.0;
+const SLOT_GAP: f32 = 2.0;
+const STRIP_HEIGHT: f32 = 22.0;
+const STRIP_PADDING: f32 = 2.0;
 
-// matches lickintosh TopBar.qml themeMargin: 20 (with row gap 12)
-const EDGE: f32 = 8.0;
+// tight macOS left edge margin
+const EDGE: f32 = 10.0;
 
 pub fn view(monitor: &Monitor, theme: &Theme, width: f32) -> Row {
     let workspaces = Workspaces::read();
@@ -40,6 +41,7 @@ pub fn view(monitor: &Monitor, theme: &Theme, width: f32) -> Row {
 
     let show_logo = settings.flag("bar_logo");
     let show_active_window = settings.flag("bar_active_window");
+    let show_global_menu = settings.flag("bar_global_menu");
     let show_workspaces = settings.flag("bar_workspaces");
     let show_workspace_name = settings.flag("bar_workspace_name");
     let style = settings.text("workspace_style").to_string();
@@ -50,12 +52,12 @@ pub fn view(monitor: &Monitor, theme: &Theme, width: f32) -> Row {
 
     if show_logo {
         let logo = Rectangle::new()
-            .width(24.0)
+            .width(22.0)
             .height(STRIP_HEIGHT)
             .cursor(Pointer)
             .on_click(|_| Overlay::toggle_power_menu())
             .align_child(Center, Center)
-            .child(Text::new(LOGO).size(22.0).font(fonts::NERD).color(theme.text));
+            .child(Text::new(LOGO).size(15.0).font(fonts::NERD).color(Color::WHITE));
 
         items.push(Box::new(logo));
     }
@@ -64,12 +66,16 @@ pub fn view(monitor: &Monitor, theme: &Theme, width: f32) -> Row {
         let app_name = ActiveWindow::read().name().to_string();
 
         let label = Text::new(app_name)
-            .size(13.5)
+            .size(13.0)
             .font(fonts::BODY)
-            .weight(Weight::SemiBold)
-            .color(theme.text);
+            .weight(Weight::Bold)
+            .color(Color::WHITE);
 
         items.push(Box::new(label));
+    }
+
+    if show_global_menu {
+        items.push(Box::new(global_menu::view(theme)));
     }
 
     if show_workspaces && !own.is_empty() {
@@ -89,7 +95,7 @@ pub fn view(monitor: &Monitor, theme: &Theme, width: f32) -> Row {
     Row::new(items)
         .width(width)
         .height(Parent)
-        .gap(12.0)
+        .gap(8.0)
         .justify(Start)
         .align(Center)
 }
@@ -113,11 +119,22 @@ fn strip(monitor: &Monitor, workspaces: &[&Workspace], theme: &Theme, style: &st
 
     let (offset, rotation) = motion::highlight(&monitor.name, active, SLOT + SLOT_GAP);
 
+    let active_fill = if theme.light {
+        Color::rgba(0x00, 0x00, 0x00, 46)
+    } else {
+        Color::rgba(0xff, 0xff, 0xff, 66)
+    };
+    let active_fg = if theme.light {
+        Color::rgb(0x11, 0x11, 0x11)
+    } else {
+        Color::WHITE
+    };
+
     let highlight = Rectangle::new()
         .width(SLOT)
         .height(SLOT)
         .radius(Full)
-        .fill(theme.accent)
+        .fill(active_fill)
         .translate(offset, 0.0);
 
     let active_index = workspaces.get(active).map_or(1, |workspace| workspace.index() as usize);
@@ -126,10 +143,10 @@ fn strip(monitor: &Monitor, workspaces: &[&Workspace], theme: &Theme, style: &st
         "numbers" => Box::new(
             highlight
                 .align_child(Center, Center)
-                .child(number(active_index, theme.on_accent)),
+                .child(number(active_index, active_fg)),
         ),
         "dots" => Box::new(highlight),
-        _ => Box::new(highlight.child(star::view(SLOT, rotation, theme.on_accent))),
+        _ => Box::new(highlight.child(star::view(SLOT, rotation, active_fg))),
     };
 
     let layers = Stack::new(vec![Box::new(Row::new(slots).gap(SLOT_GAP).align(Center)), highlight]);
@@ -137,7 +154,7 @@ fn strip(monitor: &Monitor, workspaces: &[&Workspace], theme: &Theme, style: &st
     let strip_bg = if theme.light {
         Color::rgba(0x00, 0x00, 0x00, 18)
     } else {
-        Color::rgba(0xff, 0xff, 0xff, 20)
+        Color::rgba(0xff, 0xff, 0xff, 26)
     };
 
     Rectangle::new()
@@ -150,7 +167,7 @@ fn strip(monitor: &Monitor, workspaces: &[&Workspace], theme: &Theme, style: &st
 }
 
 fn slot(workspace: &Workspace, theme: &Theme, style: &str) -> Rectangle {
-    let id = workspace.id();
+    let index = workspace.index() as i64;
 
     let color = if workspace.urgent() {
         theme.danger
@@ -170,7 +187,7 @@ fn slot(workspace: &Workspace, theme: &Theme, style: &str) -> Rectangle {
         .width(SLOT)
         .height(SLOT)
         .cursor(Pointer)
-        .on_click(move |_| Workspaces::focus(id))
+        .on_click(move |_| crate::hypr::focus_workspace(index))
         .align_child(Center, Center)
         .child(mark)
 }

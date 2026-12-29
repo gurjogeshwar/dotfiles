@@ -5,13 +5,15 @@ mod password;
 use std::thread;
 
 use amane::{
-    Center, Color, Column, Image, LayerWindow, Lock, Monitor, Parent, Rectangle, Service, Stack,
-    Text, Weight, children,
+    Battery, Bluetooth, Center, Color, Column, End, Image, LayerWindow, Link, Lock, Media,
+    Monitor, Network, Notifications, Padding, Parent, Rectangle, Row, Service, Stack, Text, Weight,
+    children,
 };
 
 use crate::clock::Clock;
 use crate::fonts;
 use crate::motion::{self, DEFAULT_SPATIAL};
+use crate::settings::Settings;
 use crate::wallpaper::Wallpaper;
 
 pub use curtain::Curtain;
@@ -45,22 +47,126 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
     LayerWindow::new().width(1.0).height(1.0).child(Stack::new(children![
         background,
         dim,
+        status_strip(width),
         clock(width, height),
+        media_line(width, height),
         unlock(width, height),
     ]))
 }
 
-// the time, big, with the date under it
+// top-right battery, Wi-Fi, Bluetooth, and unread notification indicators
+fn status_strip(width: f32) -> Rectangle {
+    let mut parts: Vec<Box<dyn amane::Widget>> = Vec::new();
+
+    let unread = Notifications::read().list().len();
+    if unread > 0 {
+        parts.push(Box::new(
+            Text::new(format!("󰂚 {unread}"))
+                .size(13.0)
+                .font(fonts::NERD)
+                .color(Color::rgba(0xff, 0xff, 0xff, 0xd9)),
+        ));
+    }
+
+    let bt = Bluetooth::read();
+    if bt.powered() {
+        let icon = if bt.devices().iter().any(|d| d.connected()) {
+            "󰂱"
+        } else {
+            "󰂯"
+        };
+        parts.push(Box::new(
+            Text::new(icon)
+                .size(14.0)
+                .font(fonts::NERD)
+                .color(Color::rgba(0xff, 0xff, 0xff, 0xd9)),
+        ));
+    }
+
+    let net = Network::read();
+    let wifi_icon = match net.link() {
+        Link::Offline => "󰖪",
+        Link::Wired => "󰈀",
+        _ => "󰤨",
+    };
+    parts.push(Box::new(
+        Text::new(wifi_icon)
+            .size(14.0)
+            .font(fonts::NERD)
+            .color(Color::rgba(0xff, 0xff, 0xff, 0xd9)),
+    ));
+
+    let bat = Battery::read();
+    if bat.present() {
+        let label = format!(
+            "{} {}%",
+            if bat.charging() { "󰚥" } else { "󰁹" },
+            bat.percent()
+        );
+        parts.push(Box::new(
+            Text::new(label)
+                .size(13.0)
+                .font(fonts::NERD)
+                .color(Color::rgba(0xff, 0xff, 0xff, 0xd9)),
+        ));
+    }
+
+    Rectangle::new()
+        .width(width)
+        .height(44.0)
+        .padding(Padding {
+            top: 14.0,
+            right: 24.0,
+            bottom: 0.0,
+            left: 24.0,
+        })
+        .align_child(End, Center)
+        .child(Row::new(parts).gap(14.0).align(Center))
+}
+
+// compact now-playing caption under the clock when media is active
+fn media_line(width: f32, height: f32) -> Rectangle {
+    let media = Media::read();
+    let title = media.title();
+    if title.is_empty() {
+        return Rectangle::new().width(1.0).height(1.0);
+    }
+    let artist = media.artist();
+    let text = if artist.is_empty() {
+        format!("󰎈  {title}")
+    } else {
+        format!("󰎈  {title} — {artist}")
+    };
+
+    Rectangle::new()
+        .width(width)
+        .height(26.0)
+        .translate(0.0, height * 0.43)
+        .align_child(Center, Center)
+        .child(
+            Text::new(text)
+                .size(13.0)
+                .font(fonts::NERD)
+                .color(Color::rgba(0xff, 0xff, 0xff, 0xcc)),
+        )
+}
+
+// the time, big, with the date under it (respects lock_clock_style setting)
 fn clock(width: f32, height: f32) -> Rectangle {
     let clock = Clock::read();
+    let style = Settings::read().text("lock_clock_style").to_string();
 
-    let time_size = (width * 0.075).clamp(78.0, 112.0);
+    let (time_size, weight) = match style.as_str() {
+        "bold" => ((width * 0.09).clamp(96.0, 136.0), Weight::Bold),
+        "compact" => ((width * 0.055).clamp(58.0, 84.0), Weight::Medium),
+        _ => ((width * 0.075).clamp(78.0, 112.0), Weight::SemiBold),
+    };
 
     let column = Column::new(children![
         Text::new(clock.time(false))
             .size(time_size)
             .font(fonts::BODY)
-            .weight(Weight::SemiBold)
+            .weight(weight)
             .color(WHITE),
         Text::new(clock.date())
             .size(16.0)

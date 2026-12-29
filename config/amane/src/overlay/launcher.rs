@@ -305,7 +305,10 @@ fn row(overlay: &Overlay, theme: &Theme, entry: &Entry, index: usize, width: f32
         .child(Column::new(vec![content]))
 }
 
-// the app's own icon, a glyph for commands, or empty space to keep names lined up
+// placeholder for an app whose desktop entry has no readable icon
+const FALLBACK_ICON: &str = "\u{f009}";
+
+// the app's own icon, a glyph for commands, or a neutral glyph to keep names lined up
 fn icon(entry: &Entry, theme: &Theme) -> Rectangle {
     let slot = Rectangle::new()
         .width(ICON_SIZE)
@@ -320,10 +323,17 @@ fn icon(entry: &Entry, theme: &Theme) -> Rectangle {
         return slot;
     };
 
+    let fallback = || {
+        Text::new(FALLBACK_ICON)
+            .size(19.0)
+            .font(fonts::NERD)
+            .color(theme.secondary_text)
+    };
+
     let apps = Apps::read();
 
     let Some(path) = apps.list()[index].icon_path() else {
-        return slot;
+        return slot.child(fallback());
     };
 
     let readable = matches!(
@@ -332,23 +342,13 @@ fn icon(entry: &Entry, theme: &Theme) -> Rectangle {
     );
 
     if !readable {
-        return slot;
+        return slot.child(fallback());
     }
 
     // twice the size, so it stays sharp on a scaled screen
     let pixels = (ICON_SIZE * 2.0) as u32;
 
     slot.fill(Image::contain(path).thumbnail(pixels, pixels))
-}
-
-pub fn toggle() {
-    let mut overlay = Overlay::write();
-
-    if overlay.launcher.shown {
-        overlay.launcher.hide();
-    } else {
-        show(&mut overlay);
-    }
 }
 
 pub fn ipc(arguments: &[String]) -> String {
@@ -565,6 +565,12 @@ fn launch_selected() {
             overlay.launcher.hide();
 
             crate::pomodoro::open();
+        }
+
+        Kind::Mixer => {
+            overlay.launcher.hide();
+
+            crate::mixer::open();
         }
 
         Kind::TmuxCommand => search_tmux(&mut overlay),
