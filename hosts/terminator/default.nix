@@ -141,6 +141,8 @@
     nixos = {
       docker.enable = true;
       fonts.enable = true;
+      gaming.enable = true;
+      nvidia.enable = true;
       nix.enable = true;
       nixld.enable = true;
       desktop.hyprland.enable = true;

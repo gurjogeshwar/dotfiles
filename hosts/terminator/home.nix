@@ -9,7 +9,17 @@
     ../../home
   ];
 
+  lang = {
+    go.enable = true;
+    rust.enable = true;
+    node.enable = true;
+    python.enable = true;
+    lua.enable = true;
+    android.enable = true;
+  };
+
   versionControl.git.enable = true;
+
   cli = {
     enable = true;
     lazydocker.enable = true;
@@ -50,8 +60,15 @@
   home.username = "grax";
   home.homeDirectory = "/home/grax";
 
-  home.packages = [ ];
-  home.file = { };
+  home.packages = with pkgs; [
+    rayburst
+  ];
+  home.file = {
+    ".steam/root/compatibilitytools.d/Proton-CachyOS".source = pkgs.proton-cachyos-bin.steamcompattool;
+  };
+
+  xdg.configFile."heroic/tools/proton/Proton-CachyOS".source =
+    pkgs.proton-cachyos-bin.steamcompattool;
 
   home.customDirs = [
     ".config/sops/age"
@@ -60,6 +77,7 @@
     "personal/obsidian"
     "personal/projects"
     "personal/playground"
+    "Pictures/wallpapers"
     "workspace"
     "workspace/docs"
   ];

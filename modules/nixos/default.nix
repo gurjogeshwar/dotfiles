@@ -7,6 +7,7 @@
     ./desktop/hyprland.nix
     ./docker.nix
     ./fonts.nix
+    ./gaming.nix
     ./locale.nix
     ./nix.nix
     ./nixld.nix
