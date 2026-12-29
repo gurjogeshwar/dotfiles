@@ -65,7 +65,6 @@ lib.mkModule {
           mesa
           egl-wayland
           vulkan-loader
-          vulkan-validation-layers
           libva
         ];
       };
