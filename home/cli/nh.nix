@@ -18,7 +18,8 @@ myLib.mkHomeModule {
         # system NixOS module.
         enable = !pkgs.stdenv.hostPlatform.isDarwin;
       };
-      flake = "${config.home.homeDirectory}/dotfiles";
+      # Use path: so Nix avoids libgit2 when the repo uses Git's sha256 object format.
+      flake = "path:${config.home.homeDirectory}/dotfiles";
     };
   };
 }
