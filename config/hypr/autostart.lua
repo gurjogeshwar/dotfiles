@@ -10,6 +10,8 @@ hl.on("hyprland.start", function()
   )
   -- amane owns the wallpaper layer, so hyprpaper is not started here.
   hl.exec_cmd("nextcloud --background")
+  -- Start Hex voice dictation silently in the background for Right Ctrl dictation.
+  hl.exec_cmd("hex start")
 
   -- amane shell, opt-in. home/amane.nix exports AMANE_AUTOSTART=1 when
   -- desktop.amane.autostart is enabled, and symlinks this shell's source to
