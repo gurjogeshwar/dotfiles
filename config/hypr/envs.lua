@@ -24,13 +24,13 @@ hl.env("WLR_RENDERER", "vulkan")
 hl.env("WLR_NO_HARDWARE_CURSORS", "1")
 hl.env("WLR_DRM_NO_ATOMIC", "1")
 
-hl.env("__GL_GSYNC_ALLOWED", "0")
-hl.env("__GL_VRR_ALLOWED", "0")
+hl.env("__GL_GSYNC_ALLOWED", "1")
+hl.env("__GL_VRR_ALLOWED", "1")
 hl.env("DISABLE_QT5_COMPAT", "0")
 hl.env("DIRENV_LOG_FORMAT", "")
 
--- AQ_DRM_DEVICES helps with multiple GPUs
-hl.env("AQ_DRM_DEVICES", "/dev/dri/card2:/dev/dri/card1")
+-- AQ_DRM_DEVICES helps with multiple GPUs (card1=amdgpu owns eDP-1; card0=nvidia)
+hl.env("AQ_DRM_DEVICES", "/dev/dri/card1:/dev/dri/card0")
 
 -- XDG_DATA_DIRS is already set by NixOS to include the profile and system share
 -- directories (desktop entries and icon themes). Overwriting it here hides the
