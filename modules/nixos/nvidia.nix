@@ -5,7 +5,7 @@
   ...
 }:
 let
-  nvidiaDriverChannel = config.boot.kernelPackages.nvidiaPackages.beta;
+  nvidiaDriverChannel = config.boot.kernelPackages.nvidiaPackages.stable;
 in
 lib.mkModule {
   globalConfig = config;
@@ -50,7 +50,7 @@ lib.mkModule {
             enableOffloadCmd = true;
           };
           sync.enable = false;
-          amdgpuBusId = "PCI:5:0:0";
+          amdgpuBusId = "PCI:6:0:0";
           nvidiaBusId = "PCI:1:0:0";
         };
       };
