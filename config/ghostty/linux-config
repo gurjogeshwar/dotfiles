@@ -64,6 +64,10 @@ gtk-titlebar = false
 
 keybind = ctrl+grave_accent=toggle_quick_terminal
 
+# Copy with Ctrl+C when text is selected (otherwise send SIGINT); paste with Ctrl+V
+keybind = performable:ctrl+c=copy_to_clipboard:mixed
+keybind = ctrl+v=paste_from_clipboard
+
 # Unbind alt+Number keys to allow them to be passed through to tmux
 keybind = alt+1=unbind
 keybind = alt+2=unbind
