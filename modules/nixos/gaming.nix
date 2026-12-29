@@ -18,6 +18,16 @@ lib.mkModule {
 
     programs.gamemode.enable = true;
 
+    # ASUS TUF A15 (FA506QM) thermal/fan profiles and battery charge limit control
+    services.asusd.enable = true;
+
+    # Auto-prioritize games and background processes alongside the CachyOS kernel
+    services.ananicy = {
+      enable = true;
+      package = pkgs.ananicy-cpp;
+      rulesProvider = pkgs.ananicy-rules-cachyos;
+    };
+
     programs.gamescope = {
       enable = true;
       capSysNice = true;
@@ -56,6 +66,7 @@ lib.mkModule {
       winetricks
       goverlay
       protonplus
+      nvtop
     ];
   };
 }
