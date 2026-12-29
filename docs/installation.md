@@ -270,14 +270,11 @@ nix build .#darwinConfigurations.coffee.system
 2.  **Shell**: If you switched to Zsh/Nushell, you might need to add them to `/etc/shells` if Nix didn't do it automatically.
 3.  **Secrets**: Re-run the switch command after adding your SSH/Signing keys to your personal `secrets.yaml`.
 4.  **Storage Layout (`terminator`)**: `findmnt / /boot /nix /home` should show `/`, `/boot`, and `/nix` on the 512 GB disk (`nvme0n1`) and `/home` on the 1 TB disk (`nvme1n1`). Nix packages live in `/nix/store` on the 512 GB disk.
-5.  **amane Top Bar (`terminator`)**: `amane run` only starts the compiled shell; the first boot has no compiled shell yet, so the top bar does not appear until you build it once:
+5.  **amane Top Bar (`terminator`)**: On first boot, Hyprland's autostart automatically runs `amane compile` (which takes a few minutes) if `~/.cache/amane/amane-shell` does not exist yet, then starts `amane run`. On subsequent logins it runs `amane run` directly. To rebuild manually after editing `config/amane`, run:
 
     ```bash
-    amane compile   # first build takes a few minutes
-    amane run
+    amane compile --restart
     ```
-
-    After that, Hyprland's autostart runs `amane run` automatically on each login.
 
 ---
 

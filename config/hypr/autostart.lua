@@ -17,8 +17,11 @@ hl.on("hyprland.start", function()
   -- desktop.amane.autostart is enabled, and symlinks this shell's source to
   -- dotfiles/config/amane. Left off by default because amane draws its own
   -- bar and notification daemon, which would sit on top of waybar and swaync.
-  -- `amane run` only starts the last `amane compile`.
+  -- `amane run` only starts the last `amane compile`, so compile automatically
+  -- on first boot when the cached binary does not exist yet.
   if os.getenv("AMANE_AUTOSTART") == "1" then
-    hl.exec_cmd("amane run")
+    hl.exec_cmd(
+      [[sh -c 'bin="${XDG_CACHE_HOME:-$HOME/.cache}/amane/amane-shell"; if [ ! -x "$bin" ]; then amane compile; fi && exec amane run']]
+    )
   end
 end)
