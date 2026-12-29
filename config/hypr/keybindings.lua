@@ -3,7 +3,7 @@
 --------------------
 
 local terminal = "ghostty"
-local fileManager = "thunar"
+local fileManager = "maia"
 local browser = "google-chrome"
 local music = "spotify"
 local passwordManager = "1password"
@@ -26,7 +26,22 @@ hl.bind("SUPER + C", hl.dsp.exec_cmd("quickmenu"))
 hl.bind("SUPER + SHIFT + SPACE", hl.dsp.exec_cmd("hyprfocus-toggle"))
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd("pkill waybar || waybar"))
 
-hl.bind("SUPER + SHIFT + L", hl.dsp.exec_cmd("hyprlock"))
+-- amane owns the session lock screen and listens to logind; do not run hyprlock
+hl.bind("SUPER + SHIFT + L", hl.dsp.exec_cmd("amane ipc call lock"))
+
+-- amane/suzuha tools that sit beside Vicinae's launcher
+hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("amane ipc call wallpaper toggle"))
+hl.bind("SUPER + SHIFT + M", hl.dsp.exec_cmd("amane ipc call mixer"))
+hl.bind("SUPER + SHIFT + C", hl.dsp.exec_cmd("amane ipc call converter"))
+hl.bind("SUPER + SHIFT + R", hl.dsp.exec_cmd("amane ipc call record"))
+hl.bind("SUPER + SHIFT + P", hl.dsp.exec_cmd("amane ipc call launcher showTmux"))
+hl.bind("ALT + Tab", hl.dsp.exec_cmd("amane ipc call switcher next"))
+hl.bind("ALT + SHIFT + Tab", hl.dsp.exec_cmd("amane ipc call switcher prev"))
+hl.bind("SUPER + ALT + D", hl.dsp.exec_cmd("amane ipc call dock toggle"))
+hl.bind("SUPER + ALT + S", hl.dsp.exec_cmd("amane ipc call sidebar toggle"))
+hl.bind("SUPER + ALT + G", hl.dsp.exec_cmd("amane ipc call toggle gamemode"))
+hl.bind("SUPER + ALT + A", hl.dsp.exec_cmd("amane ipc call toggle awake"))
+hl.bind("SUPER + ALT + N", hl.dsp.exec_cmd("amane ipc call toggle nightshift"))
 hl.bind("ALT + F4", hl.dsp.exec_cmd("powermenu"))
 
 hl.bind("SUPER + A", hl.dsp.exec_cmd(webapp .. "https://chatgpt.com"))
@@ -55,11 +70,22 @@ hl.bind("SUPER + Right", hl.dsp.focus({ direction = "right" }))
 hl.bind("SUPER + Up", hl.dsp.focus({ direction = "up" }))
 hl.bind("SUPER + Down", hl.dsp.focus({ direction = "down" }))
 
--- Switch workspaces with Super + [0-9]
+-- Switch workspaces with Super + [0-9] (closing any open special workspace overlay first)
 -- Move active window to a workspace with Super + SHIFT + [0-9]
+local function switch_workspace(ws)
+  local sp = hl.get_active_special_workspace()
+  if sp and sp.name and sp.name ~= "" then
+    local bare = sp.name:gsub("^special:", "")
+    hl.dispatch(hl.dsp.workspace.toggle_special(bare))
+  end
+  hl.dispatch(hl.dsp.focus({ workspace = ws }))
+end
+
 for i = 1, 10 do
   local key = i % 10 -- 10 maps to key 0
-  hl.bind("SUPER + " .. key, hl.dsp.focus({ workspace = i }))
+  hl.bind("SUPER + " .. key, function()
+    switch_workspace(i)
+  end)
   hl.bind("SUPER + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
 end
 
@@ -95,73 +121,48 @@ hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
 ----  MEDIA   ----
 -------------------
 
--- SwayOSD client for volume and brightness feedback
+-- Volume and brightness controls (amane's glass OSD reacts to PipeWire & brightnessctl changes)
 hl.bind(
   "XF86AudioRaiseVolume",
-  hl.dsp.exec_cmd("swayosd-client --output-volume +2 --max-volume=100"),
+  hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 2%+"),
   { locked = true, repeating = true }
 )
 hl.bind(
   "XF86AudioLowerVolume",
-  hl.dsp.exec_cmd("swayosd-client --output-volume -2"),
+  hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"),
   { locked = true, repeating = true }
 )
 hl.bind(
   "XF86AudioMute",
-  hl.dsp.exec_cmd("swayosd-client --output-volume mute-toggle"),
+  hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
   { locked = true }
 )
 hl.bind(
   "XF86AudioMicMute",
-  hl.dsp.exec_cmd("swayosd-client --input-volume mute-toggle"),
+  hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
   { locked = true }
 )
 
 hl.bind(
   "XF86MonBrightnessUp",
-  hl.dsp.exec_cmd("swayosd-client --brightness raise 5%+"),
+  hl.dsp.exec_cmd("brightnessctl -e2 set 5%+"),
   { locked = true, repeating = true }
 )
 hl.bind(
   "XF86MonBrightnessDown",
-  hl.dsp.exec_cmd("swayosd-client --brightness lower 5%-"),
+  hl.dsp.exec_cmd("brightnessctl -e2 set 5%-"),
   { locked = true, repeating = true }
 )
 
 -- Brightness presets
-hl.bind("SUPER + F2", hl.dsp.exec_cmd("swayosd-client --brightness 100"), { locked = true })
-hl.bind("SUPER + F3", hl.dsp.exec_cmd("swayosd-client --brightness 0"), { locked = true })
+hl.bind("SUPER + F2", hl.dsp.exec_cmd("brightnessctl set 100%"), { locked = true })
+hl.bind("SUPER + F3", hl.dsp.exec_cmd("brightnessctl set 1%"), { locked = true })
 
--- Media player controls via SwayOSD (for OSD feedback)
-hl.bind("XF86AudioNext", hl.dsp.exec_cmd("swayosd-client --playerctl next"), { locked = true })
-hl.bind(
-  "XF86AudioPause",
-  hl.dsp.exec_cmd("swayosd-client --playerctl play-pause"),
-  { locked = true }
-)
-hl.bind(
-  "XF86AudioPlay",
-  hl.dsp.exec_cmd("swayosd-client --playerctl play-pause"),
-  { locked = true }
-)
-hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("swayosd-client --playerctl previous"), { locked = true })
-
--- Lock keys OSD feedback
-hl.bind(
-  "Caps_Lock",
-  hl.dsp.exec_cmd("swayosd-client --caps-lock"),
-  { locked = true, trigger = "release" }
-)
-hl.bind(
-  "Scroll_Lock",
-  hl.dsp.exec_cmd("swayosd-client --scroll-lock"),
-  { locked = true, trigger = "release" }
-)
-hl.bind(
-  "Num_Lock",
-  hl.dsp.exec_cmd("swayosd-client --num-lock"),
-  { locked = true, trigger = "release" }
-)
+-- Media player controls
+hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
+hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
 -----------------------
 ----  UTILITIES   ----
@@ -174,3 +175,7 @@ hl.bind("SUPER + CTRL + PRINT", hl.dsp.exec_cmd("hyprshot -m output"))
 
 -- Color picker
 hl.bind("SUPER + ALT + P", hl.dsp.exec_cmd("hyprpicker -a"))
+
+-- Hex voice dictation (Right Ctrl: hold to talk, double-tap to lock, tap again to finish)
+-- Uses Hex's native GlobalShortcuts portal action so Hex handles hold + double_tap_lock.
+hl.bind("Control_R", hl.dsp.global("anomaly.hex:dictation"), { non_consuming = true })

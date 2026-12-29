@@ -174,6 +174,23 @@ hl.gesture({
   action = "workspace",
 })
 
+-- 4-finger swipe from right to left opens the macOS-style widget sidebar; right closes it
+hl.gesture({
+  fingers = 4,
+  direction = "left",
+  action = function()
+    hl.dispatch(hl.dsp.exec_cmd("amane ipc call sidebar show"))
+  end,
+})
+
+hl.gesture({
+  fingers = 4,
+  direction = "right",
+  action = function()
+    hl.dispatch(hl.dsp.exec_cmd("amane ipc call sidebar hide"))
+  end,
+})
+
 -- Permissions for security
 hl.permission("/usr/bin/grim", "screencopy", "allow")
 hl.permission("/usr/lib/xdg-desktop-portal-hyprland", "screencopy", "allow")

@@ -122,6 +122,22 @@ hl.window_rule({ match = { class = "^(com.mitchellh.ghostty|ghostty)$" }, worksp
 hl.layer_rule({ match = { namespace = "launcher" }, no_anim = true })
 hl.layer_rule({ match = { namespace = "^ags-.*" }, no_anim = true })
 
+-- amane top bar liquid glass: blur the wallpaper behind the bar layer; the
+-- bar's own shader supplies the frosted tint, rims and moving highlights.
+hl.layer_rule({
+  match = { namespace = "amane-bar" },
+  name = "amane-bar-blur",
+  blur = true,
+  ignore_alpha = 0,
+})
+
+hl.layer_rule({
+  match = { namespace = "^(amane-dock|amane-osd|amane-switcher)$" },
+  name = "amane-overlays-blur",
+  blur = true,
+  ignore_alpha = 0,
+})
+
 -- vicinae
 hl.layer_rule({
   match = { namespace = "vicinae" },

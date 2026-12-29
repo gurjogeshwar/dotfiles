@@ -4,19 +4,18 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("hypridle")
   hl.exec_cmd("systemctl --user start vicinae.service")
   -- waybar is started by waybar.service (programs.waybar.systemd.enable); don't launch a second copy here.
-  hl.exec_cmd("swayosd-server")
+  hl.exec_cmd("hyprctl setcursor MacOS-Tahoe-Cursor 24")
   hl.exec_cmd(
     "wl-clip-persist --clipboard regular --all-mime-type-regex '^(?!x-kde-passwordManagerHint).+'"
   )
-  hl.exec_cmd("hyprpaper")
+  -- amane owns the wallpaper layer, so hyprpaper is not started here.
   hl.exec_cmd("nextcloud --background")
 
   -- amane shell, opt-in. home/amane.nix exports AMANE_AUTOSTART=1 when
   -- desktop.amane.autostart is enabled, and symlinks this shell's source to
   -- dotfiles/config/amane. Left off by default because amane draws its own
-  -- bar, notification daemon and lock screen, which would sit on top of
-  -- waybar, swaync and hyprlock. `amane run` only starts the last
-  -- `amane compile`.
+  -- bar and notification daemon, which would sit on top of waybar and swaync.
+  -- `amane run` only starts the last `amane compile`.
   if os.getenv("AMANE_AUTOSTART") == "1" then
     hl.exec_cmd("amane run")
   end

@@ -56,7 +56,7 @@
         },
         {
           "label": "󰌾",
-          "command": "hyprlock"
+          "command": "amane ipc call lock"
         },
         {
           "label": "󰍃",
