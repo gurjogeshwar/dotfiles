@@ -289,25 +289,6 @@ fn control_center_button(theme: &Theme) -> Rectangle {
         .child(amane::Column::new(children![top_row, bot_row]).gap(2.0).align(Center))
 }
 
-fn battery_icon(percent: u8, charging: bool) -> &'static str {
-    if charging {
-        return "󰚥";
-    }
-
-    match percent {
-        91.. => "󰁹",
-        81..=90 => "󰂂",
-        71..=80 => "󰂁",
-        61..=70 => "󰂀",
-        51..=60 => "󰁿",
-        41..=50 => "󰁾",
-        31..=40 => "󰁽",
-        21..=30 => "󰁼",
-        11..=20 => "󰁻",
-        _ => "󰁺",
-    }
-}
-
 fn memory(theme: &Theme) -> Row {
     let memory = Memory::read();
     let usage = f32::from(memory.percent()) / 100.0;
