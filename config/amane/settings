@@ -1,7 +1,7 @@
 blur_strength=1
 reduce_transparency=false
-scheme=catppuccin
-color_mode=auto
+scheme=gruvbox
+color_mode=dark
 manual_accent=false
 accent=#89b4fa
 saturation=1
