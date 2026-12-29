@@ -16,6 +16,7 @@
     ./java.nix
     ./llvm.nix
     ./lean.nix
+    ./android.nix
   ];
 
   # `coffee doctor` checks that the cargo and node on PATH are coffee's and

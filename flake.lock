@@ -76,11 +76,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798107277,
-        "narHash": "sha256-2eUUearmOm5bBhNWVnLDp6iix4DrGble5VqdWYaECic=",
+        "lastModified": 1798552374,
+        "narHash": "sha256-xRgMddbI2HS0nhAc3ba0FJTo8F0Qj/LGAuLy24jG8Ac=",
         "owner": "kiyors",
         "repo": "coffee",
-        "rev": "d52bb1f50343d23117fa5da1c00e8a98bd031232",
+        "rev": "3c7ef90a57a01e41504adefc46a6ce8d97836948",
         "type": "github"
       },
       "original": {
