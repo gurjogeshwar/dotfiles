@@ -9,6 +9,8 @@
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
     ../../modules
+    inputs.disko.nixosModules.disko
+    ./disko.nix
     inputs.hex.nixosModules.hex
   ];
 
