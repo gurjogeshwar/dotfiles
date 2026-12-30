@@ -31,11 +31,13 @@ myLib.mkHomeModule {
 
     # Secondary file manager: fast, keyboard-first, with Space/F3 previews.
     # libarchive (bsdtar) powers archive browsing/extraction in Maia;
-    # p7zip (7z) adds .7z support and fast CLI extraction; unzip is a fallback.
+    # _7zz (official 7-Zip) provides reliable ZIP64/.7z/password support;
+    # ripunzip enables parallel multi-threaded .zip extraction; unzip is a fallback.
     home.packages = with pkgs; [
       maia
       libarchive
-      p7zip
+      _7zz
+      ripunzip
       unzip
     ];
   };
