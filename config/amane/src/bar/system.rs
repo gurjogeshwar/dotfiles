@@ -1,7 +1,7 @@
 use std::cell::RefCell;
 
 use amane::{
-    Audio, Battery, Bluetooth, Button, Center, Color, End, Full, Link, Memory, Network,
+    Audio, Battery, Bluetooth, Button, Center, Color, End, Full, Image, Link, Memory, Network,
     Notifications, Padding, Parent, Pointer, Rectangle, Row, Scroll, Service, Stack, Text, Weight,
     Widget, children,
 };
@@ -93,9 +93,33 @@ pub fn view(theme: &Theme, width: f32) -> Row {
 
     for item in Tray::read().items.iter().take(4) {
         let service = item.service.clone();
-        items.push(Box::new(icon_button(item.icon_glyph, 13.0, theme.secondary_text, move |_| {
-            tray::activate(&service);
-        })));
+        if let Some(icon_path) = item.icon_path.clone() {
+            items.push(Box::new(
+                Rectangle::new()
+                    .width(22.0)
+                    .height(24.0)
+                    .cursor(Pointer)
+                    .on_click(move |_| {
+                        tray::activate(&service);
+                    })
+                    .align_child(Center, Center)
+                    .child(
+                        Rectangle::new()
+                            .width(16.0)
+                            .height(16.0)
+                            .fill(Image::contain(icon_path)),
+                    ),
+            ));
+        } else {
+            items.push(Box::new(icon_button(
+                item.icon_glyph,
+                13.0,
+                theme.secondary_text,
+                move |_| {
+                    tray::activate(&service);
+                },
+            )));
+        }
     }
 
     if show_battery
