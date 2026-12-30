@@ -43,7 +43,7 @@ hl.bind("SUPER + ALT + A", hl.dsp.exec_cmd("amane ipc call toggle awake"))
 hl.bind("SUPER + ALT + N", hl.dsp.exec_cmd("amane ipc call toggle nightshift"))
 hl.bind("ALT + F4", hl.dsp.exec_cmd("powermenu"))
 
-hl.bind("SUPER + A", hl.dsp.exec_cmd(webapp .. "https://chatgpt.com"))
+hl.bind("SUPER + A", hl.dsp.exec_cmd("antigravity-ide"))
 hl.bind("SUPER + SHIFT + A", hl.dsp.exec_cmd(webapp .. "https://grok.com"))
 hl.bind("SUPER + Y", hl.dsp.exec_cmd(webapp .. "https://youtube.com/"))
 hl.bind("SUPER + SHIFT + G", hl.dsp.exec_cmd(webapp .. "https://web.whatsapp.com/"))
