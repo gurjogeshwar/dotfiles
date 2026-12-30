@@ -19,6 +19,13 @@
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
+  # Ryzen 7 5800H / FA506QM: prevent the HPET clocksource watchdog from falsely
+  # marking TSC unstable at boot and falling back to slow HPET syscalls.
+  boot.kernelParams = [
+    "tsc=nowatchdog"
+    "clocksource=tsc"
+  ];
+
   networking.hostName = "terminator";
 
   # Enable networking
