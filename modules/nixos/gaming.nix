@@ -18,14 +18,10 @@ lib.mkModule {
 
     programs.gamemode = {
       enable = true;
-      settings.custom = {
-        # Release Hex's ~1 GB RTX 3060 VRAM while a game runs, then restore it.
-        start = "${pkgs.writeShellScript "gamemode-start" ''
-          /run/current-system/sw/bin/hex quit >/dev/null 2>&1 || true
-        ''}";
-        end = "${pkgs.writeShellScript "gamemode-end" ''
-          /run/current-system/sw/bin/hex start >/dev/null 2>&1 || true
-        ''}";
+      settings.general = {
+        inhibit_screensaver = 0;
+        # CachyOS kernel already sets kernel.split_lock_mitigate = 0, so avoid
+        # spawning pkexec for procsysctl on every launch.
       };
     };
 
@@ -88,6 +84,9 @@ lib.mkModule {
       goverlay
       protonplus
       nvtop
+      recomplauncher
+      shadps4-qtlauncher
+      shadps4plus-pkg-extractor
     ];
   };
 }
