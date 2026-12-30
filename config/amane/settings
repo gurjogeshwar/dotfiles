@@ -1,10 +1,10 @@
 blur_strength=1
 reduce_transparency=false
-scheme=gruvbox
+scheme=dynamic
 color_mode=dark
 manual_accent=false
 accent=#89b4fa
-saturation=1
+saturation=1.200
 contrast=1
 follow_wallpaper=false
 bar_position=top
