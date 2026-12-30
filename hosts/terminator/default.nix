@@ -107,6 +107,15 @@
 
   programs.zsh.enable = true;
 
+  # Keep the laptop running at all times: ignore lid close and idle sleep on
+  # both AC power and battery.
+  services.logind.settings.Login = {
+    HandleLidSwitch = "ignore";
+    HandleLidSwitchExternalPower = "ignore";
+    HandleLidSwitchDocked = "ignore";
+    IdleAction = "ignore";
+  };
+
   # Auto-login to Hyprland so amane immediately takes over with its lock screen.
   # Logging out still returns to SDDM (relogin defaults to false).
   services.displayManager.autoLogin = {
