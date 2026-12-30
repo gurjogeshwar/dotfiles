@@ -3,7 +3,7 @@ use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use amane::{Bus, Service, Value};
+use amane::{Argument, Bus, Service, Value};
 
 const MAX_PIXMAP_DIM: u32 = 512;
 const TARGET_ICON_SIZE: i64 = 32;
@@ -14,6 +14,21 @@ pub struct TrayItem {
     pub label: String,
     pub icon_path: Option<PathBuf>,
     pub icon_glyph: &'static str,
+    pub menu_path: Option<String>,
+    pub item_is_menu: bool,
+    pub has_activate: bool,
+    pub has_context_menu: bool,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum MenuEntry {
+    Item {
+        id: i32,
+        label: String,
+        enabled: bool,
+        has_submenu: bool,
+    },
+    Separator,
 }
 
 pub struct Tray {
@@ -105,6 +120,16 @@ pub fn refresh() {
             .property(dest, &path, "org.kde.StatusNotifierItem", "IconThemePath")
             .text()
             .to_string();
+        let menu_raw = bus
+            .property(dest, &path, "org.kde.StatusNotifierItem", "Menu")
+            .text()
+            .to_string();
+        let item_is_menu = bus
+            .property(dest, &path, "org.kde.StatusNotifierItem", "ItemIsMenu")
+            .bool();
+        let (has_activate, has_context_menu) = inspect_sni_methods(&bus, dest, &path);
+
+        let menu_path = (!menu_raw.is_empty() && menu_raw != "/NO_DBUSMENU").then_some(menu_raw);
 
         let label = if !title.is_empty() {
             title
@@ -128,6 +153,10 @@ pub fn refresh() {
             label,
             icon_path,
             icon_glyph: "󰀻",
+            menu_path,
+            item_is_menu,
+            has_activate,
+            has_context_menu,
         });
     }
 
@@ -137,12 +166,160 @@ pub fn refresh() {
 }
 
 pub fn activate(service: &str) {
+    call_sni_point_method(service, "Activate");
+}
+
+pub fn context_menu(service: &str) {
+    call_sni_point_method(service, "ContextMenu");
+}
+
+fn call_sni_point_method(service: &str, method: &str) {
     let (bus, path) = split_service(service);
     let escaped_bus = bus.replace('\'', "");
     let escaped_path = path.replace('\'', "");
     amane::spawn(&format!(
-        "gdbus call --session --dest '{escaped_bus}' --object-path '{escaped_path}' --method org.kde.StatusNotifierItem.Activate 0 0"
+        "gdbus call --session --dest '{escaped_bus}' --object-path '{escaped_path}' --method org.kde.StatusNotifierItem.{method} 0 0"
     ));
+}
+
+pub fn fetch_menu(service: &str, menu_path: &str) -> Vec<MenuEntry> {
+    let (dest, _) = split_service(service);
+    let bus = Bus::session();
+
+    let _ = bus.call(
+        dest,
+        menu_path,
+        "com.canonical.dbusmenu",
+        "AboutToShow",
+        &[Argument::Int(0)],
+    );
+
+    let reply = bus.call(
+        dest,
+        menu_path,
+        "com.canonical.dbusmenu",
+        "GetLayout",
+        &[
+            Argument::Int(0),
+            Argument::Int(1),
+            Argument::TextList(Vec::new()),
+        ],
+    );
+
+    // GetLayout returns (u revision, (i id, a{sv} props, av children))
+    let parts = reply.list();
+    if parts.len() < 2 {
+        return Vec::new();
+    }
+    let root = parts[1].list();
+    if root.len() < 3 {
+        return Vec::new();
+    }
+
+    let mut entries = Vec::new();
+    for child in root[2].list() {
+        let fields = child.list();
+        if fields.len() < 2 {
+            continue;
+        }
+        let id = fields[0].number() as i32;
+        let props = &fields[1];
+
+        if let Value::Bool(false) = props.get("visible") {
+            continue;
+        }
+
+        if props.get("type").text() == "separator" {
+            if !entries.is_empty() && !matches!(entries.last(), Some(MenuEntry::Separator)) {
+                entries.push(MenuEntry::Separator);
+            }
+            continue;
+        }
+
+        let raw_label = props.get("label").text();
+        let label = strip_mnemonic(raw_label);
+        if label.is_empty() {
+            continue;
+        }
+
+        let enabled = match props.get("enabled") {
+            Value::Bool(v) => *v,
+            _ => true,
+        };
+        let has_submenu = props.get("children-display").text() == "submenu";
+
+        entries.push(MenuEntry::Item {
+            id,
+            label,
+            enabled,
+            has_submenu,
+        });
+    }
+
+    while matches!(entries.last(), Some(MenuEntry::Separator)) {
+        entries.pop();
+    }
+
+    entries
+}
+
+pub fn trigger_menu_item(service: String, menu_path: String, id: i32) {
+    std::thread::spawn(move || {
+        let (dest, _) = split_service(&service);
+        Bus::session().call(
+            dest,
+            &menu_path,
+            "com.canonical.dbusmenu",
+            "Event",
+            &[
+                Argument::Int(id),
+                Argument::Text(String::from("clicked")),
+                Argument::Variant(Box::new(Argument::Text(String::new()))),
+                Argument::Unsigned(0),
+            ],
+        );
+    });
+}
+
+fn inspect_sni_methods(bus: &Bus, dest: &str, path: &str) -> (bool, bool) {
+    let xml = bus.call(
+        dest,
+        path,
+        "org.freedesktop.DBus.Introspectable",
+        "Introspect",
+        &[],
+    );
+    let text = xml.text();
+    let sni_section = text
+        .split_once("name=\"org.kde.StatusNotifierItem\"")
+        .or_else(|| text.split_once("name='org.kde.StatusNotifierItem'"))
+        .map(|(_, rest)| rest.split_once("</interface>").map_or(rest, |(body, _)| body))
+        .unwrap_or("");
+
+    let has_activate =
+        sni_section.contains("name=\"Activate\"") || sni_section.contains("name='Activate'");
+    let has_context_menu = sni_section.contains("name=\"ContextMenu\"")
+        || sni_section.contains("name='ContextMenu'");
+
+    (has_activate, has_context_menu)
+}
+
+fn strip_mnemonic(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len());
+    let mut chars = raw.chars().peekable();
+    while let Some(ch) = chars.next() {
+        if ch == '_' {
+            if let Some(&next) = chars.peek() {
+                if next == '_' {
+                    out.push('_');
+                    chars.next();
+                }
+                continue;
+            }
+        }
+        out.push(ch);
+    }
+    out.trim().to_string()
 }
 
 fn split_service(service: &str) -> (&str, String) {

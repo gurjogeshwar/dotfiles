@@ -15,7 +15,8 @@ use crate::recorder;
 use crate::settings::Settings;
 use crate::theme::{self, Theme};
 use crate::toggles::Toggles;
-use crate::tray::{self, Tray};
+use crate::tray::{self, Tray, TrayItem};
+use crate::tray_menu;
 
 // nerd font glyphs matching lickintosh StatusArea.qml
 const MEMORY_ICON: &str = "󰍛";
@@ -91,17 +92,53 @@ pub fn view(theme: &Theme, width: f32) -> Row {
         }
     }
 
-    for item in Tray::read().items.iter().take(4) {
-        let service = item.service.clone();
+    let tray_items: Vec<TrayItem> = Tray::read().items.iter().take(4).cloned().collect();
+    for (idx, item) in tray_items.iter().enumerate() {
+        let on_click = {
+            let item = item.clone();
+            let right_offset = 210 + ((tray_items.len().saturating_sub(1 + idx)) as i32) * 34;
+            move |button: Button| match button {
+                Button::Right => {
+                    if let Some(menu_path) = &item.menu_path {
+                        tray_menu::toggle(
+                            item.service.clone(),
+                            menu_path.clone(),
+                            item.label.clone(),
+                            right_offset,
+                        );
+                    } else if item.has_context_menu {
+                        tray::context_menu(&item.service);
+                    } else if item.has_activate {
+                        tray::activate(&item.service);
+                    }
+                }
+                _ => {
+                    if !item.item_is_menu && item.has_activate {
+                        tray_menu::close();
+                        tray::activate(&item.service);
+                    } else if let Some(menu_path) = &item.menu_path {
+                        tray_menu::toggle(
+                            item.service.clone(),
+                            menu_path.clone(),
+                            item.label.clone(),
+                            right_offset,
+                        );
+                    } else if item.has_context_menu {
+                        tray::context_menu(&item.service);
+                    } else {
+                        tray::activate(&item.service);
+                    }
+                }
+            }
+        };
+
         if let Some(icon_path) = item.icon_path.clone() {
             items.push(Box::new(
                 Rectangle::new()
                     .width(22.0)
                     .height(24.0)
                     .cursor(Pointer)
-                    .on_click(move |_| {
-                        tray::activate(&service);
-                    })
+                    .on_click(on_click)
                     .align_child(Center, Center)
                     .child(
                         Rectangle::new()
@@ -115,9 +152,7 @@ pub fn view(theme: &Theme, width: f32) -> Row {
                 item.icon_glyph,
                 13.0,
                 theme.secondary_text,
-                move |_| {
-                    tray::activate(&service);
-                },
+                on_click,
             )));
         }
     }

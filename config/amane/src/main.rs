@@ -26,6 +26,7 @@ mod theme;
 mod timers;
 mod toggles;
 mod tray;
+mod tray_menu;
 mod wallpaper;
 
 use amane::{App, Apps, Notifications, Service};
@@ -90,6 +91,7 @@ fn main() {
         // under the panels, catching clicks outside them when that setting is on
         .window_per_monitor(overlay::dismiss::view)
         .window_per_monitor(overlay::view)
+        .window_per_monitor(tray_menu::view)
         .window_per_monitor(osd::view)
         .window_per_monitor(switcher::view)
         .window_per_monitor(wallpaper::picker::view)
