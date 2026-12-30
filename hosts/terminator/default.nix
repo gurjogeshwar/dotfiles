@@ -12,6 +12,7 @@
     inputs.disko.nixosModules.disko
     ./disko.nix
     inputs.hex.nixosModules.hex
+    inputs.asus-fan-control.nixosModules.default
   ];
 
   # Bootloader.
@@ -128,6 +129,12 @@
 
   # Local voice dictation (github:anomalyco/hex)
   programs.hex.enable = true;
+
+  # ASUS laptop fan control CLI, menu bar API, and GPUI GUI
+  programs.asus-fan-control = {
+    enable = true;
+    allowGroupAccess = true;
+  };
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;

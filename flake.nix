@@ -50,6 +50,9 @@
       url = "github:anomalyco/hex";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Keep AsusFanControl's pinned nixpkgs so gpui builds with its supported rustc
+    # and reuses the already-built store derivation.
+    asus-fan-control.url = "github:gurjogeshwar/AsusFanControl";
     # Only used for Strata's flake source/metadata; the package itself is
     # built from the official prebuilt release in pkgs/strata.nix.
     strata.url = "github:lgse/strata";
