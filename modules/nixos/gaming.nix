@@ -16,7 +16,18 @@ lib.mkModule {
 
     boot.kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest;
 
-    programs.gamemode.enable = true;
+    programs.gamemode = {
+      enable = true;
+      settings.custom = {
+        # Release Hex's ~1 GB RTX 3060 VRAM while a game runs, then restore it.
+        start = "${pkgs.writeShellScript "gamemode-start" ''
+          /run/current-system/sw/bin/hex quit >/dev/null 2>&1 || true
+        ''}";
+        end = "${pkgs.writeShellScript "gamemode-end" ''
+          /run/current-system/sw/bin/hex start >/dev/null 2>&1 || true
+        ''}";
+      };
+    };
 
     # ASUS TUF A15 (FA506QM) thermal/fan profiles and battery charge limit control
     services.asusd.enable = true;
@@ -42,6 +53,13 @@ lib.mkModule {
     hardware.steam-hardware.enable = true;
     hardware.graphics.enable32Bit = lib.mkDefault true;
 
+    # Keep a 10 GB NVIDIA shader cache so compiled DX12/Vulkan shaders aren't evicted.
+    environment.sessionVariables = {
+      __GL_SHADER_DISK_CACHE = "1";
+      __GL_SHADER_DISK_CACHE_SKIP_CLEANUP = "1";
+      __GL_SHADER_DISK_CACHE_SIZE = "10737418240";
+    };
+
     environment.systemPackages = with pkgs; [
       (heroic.override {
         extraPkgs = pkgs': [
@@ -52,6 +70,9 @@ lib.mkModule {
         ];
         extraEnv = {
           STEAM_EXTRA_COMPAT_TOOLS_PATHS = "${proton-cachyos-bin.steamcompattool}";
+          __GL_SHADER_DISK_CACHE = "1";
+          __GL_SHADER_DISK_CACHE_SKIP_CLEANUP = "1";
+          __GL_SHADER_DISK_CACHE_SIZE = "10737418240";
         };
       })
       (lutris.override {
