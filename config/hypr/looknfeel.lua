@@ -17,8 +17,8 @@ hl.config({
     -- Set to true enable resizing windows by clicking and dragging on borders and gaps
     resize_on_border = true,
 
-    -- Please see https://wiki.hyprland.org/Configuring/Tearing/ before you turn this on
-    allow_tearing = false,
+    -- Allow games to bypass compositor vsync for lower latency
+    allow_tearing = true,
 
     layout = "master",
   },
