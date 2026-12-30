@@ -31,13 +31,12 @@ fn main(@location(0) uv: vec2<f32>) -> @location(0) vec4<f32> {
     let outer = select(point.y, height - point.y, bottom);
     let inner = select(height - point.y, point.y, bottom);
 
-    // two slow waves drifting in opposite directions make the liquid
-    // surface, and one narrow swath carries a soft moving reflection
-    let time_flow = time * 0.25;
-    let wave_a = 0.5 + 0.5 * sin(uv.x * 5.4 + time_flow + uv.y * 2.2);
-    let wave_b = 0.5 + 0.5 * sin(uv.x * 2.1 - time_flow * 0.65 - uv.y * 3.4);
+    // static frosted glass waves (no clock uniform, so amane-shell stays idle
+    // instead of redrawing every frame and leaking GPU/RAM resources)
+    let wave_a = 0.5 + 0.5 * sin(uv.x * 5.4 + uv.y * 2.2);
+    let wave_b = 0.5 + 0.5 * sin(uv.x * 2.1 - uv.y * 3.4);
     let liquid = smoothstep(0.38, 0.92, wave_a * 0.62 + wave_b * 0.38);
-    let swath = 0.5 + 0.5 * sin(uv.x * 4.2 - time * 0.45 + uv.y * 1.1);
+    let swath = 0.5 + 0.5 * sin(uv.x * 4.2 + uv.y * 1.1);
     let sweep = pow(swath, 12.0);
 
     // the outer side is a touch brighter, and the accent leaks in through
