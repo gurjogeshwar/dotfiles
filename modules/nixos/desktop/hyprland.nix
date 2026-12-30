@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }:
 lib.mkModule {
@@ -20,5 +21,9 @@ lib.mkModule {
     # Needed by Strata (and other GTK/portal apps) for trash, recent files and
     # network/SFTP/SMB mounts exposed by GVfs.
     services.gvfs.enable = true;
+
+    # Strata only executes `bwrap` from trusted system directories (including
+    # /run/current-system/sw/bin), not from its own wrapped PATH or /nix/store.
+    environment.systemPackages = [ pkgs.bubblewrap ];
   };
 }
