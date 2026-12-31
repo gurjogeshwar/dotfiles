@@ -132,7 +132,7 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
-  match = { namespace = "^(amane-dock|amane-osd|amane-switcher)$" },
+  match = { namespace = "^(amane-dock|amane-notch|amane-osd|amane-switcher)$" },
   name = "amane-overlays-blur",
   blur = true,
   ignore_alpha = 0,

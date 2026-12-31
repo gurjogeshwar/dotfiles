@@ -75,6 +75,9 @@ fn main() {
     // watches StatusNotifierWatcher for tray items
     drop(Tray::read());
 
+    // reads keyboard backlight and audio output sinks for the notch panel
+    drop(overlay::control_center::hardware::NotchHardware::read());
+
     // writes the theme out to the programs turned on under integrations
     drop(Export::read());
 
@@ -91,6 +94,7 @@ fn main() {
         // under the panels, catching clicks outside them when that setting is on
         .window_per_monitor(overlay::dismiss::view)
         .window_per_monitor(overlay::view)
+        .window_per_monitor(overlay::control_center::view)
         .window_per_monitor(tray_menu::view)
         .window_per_monitor(osd::view)
         .window_per_monitor(switcher::view)

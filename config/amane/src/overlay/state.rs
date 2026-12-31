@@ -159,14 +159,22 @@ impl Overlay {
     }
 
     pub fn toggle_control_center() {
-        let mut overlay = Self::write();
+        let opening = {
+            let mut overlay = Self::write();
 
-        overlay.launcher.hide();
-        overlay.power_menu.hide();
-        utility::close(&mut overlay);
-        overlay.control_center.toggle();
+            overlay.launcher.hide();
+            overlay.power_menu.hide();
+            utility::close(&mut overlay);
+            overlay.control_center.toggle();
+            overlay.control_center.shown
+        };
+
+        if opening {
+            super::control_center::on_open();
+        }
     }
 
+    #[allow(dead_code)]
     pub fn hover_control_center(inside: bool) {
         let mut overlay = Self::write();
 

@@ -62,10 +62,6 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         panels.push(panel);
     }
 
-    if let Some(panel) = control_center::view(&overlay, &theme, screen) {
-        panels.push(panel);
-    }
-
     if let Some(panel) = utility::view(&overlay, &theme, screen) {
         panels.push(panel);
     }

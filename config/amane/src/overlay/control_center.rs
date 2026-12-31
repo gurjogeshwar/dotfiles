@@ -1,132 +1,336 @@
-mod art;
+pub mod art;
+mod calendar_drawer;
 mod cava;
+#[allow(dead_code)]
 mod fader;
+pub mod hardware;
+#[allow(dead_code)]
 mod media;
+mod media_card;
 mod player;
+mod quick_actions;
+mod satellites;
+mod sliders;
 mod visualizer;
 pub mod wave;
 
-use amane::{Audio, Center, Padding, Rectangle, Row, Service, children};
+use std::cell::Cell;
 
-use super::{Overlay, PanelView, Region};
-use crate::liquid::{self, Blob};
-use crate::theme::Theme;
-
-const MAX_WIDTH: f32 = 780.0;
-// 276 tall on screen, just enough for the media card's details, plus what hides past the top edge
-const HEIGHT: f32 = 276.0 + EDGE_OVERLAP;
-const RADIUS: f32 = 30.0;
-
-/*
- * the panel reaches past the top edge by more than its corner radius, so
- * its sides meet the edge straight; with the round corners on screen the
- * melt narrows once it stops moving
- */
-const EDGE_OVERLAP: f32 = 40.0;
-
-// how far past its own height it slides to let go of the edge
-const HIDDEN_MARGIN: f32 = 32.0;
-
-const PADDING: Padding = Padding {
-    top: EDGE_OVERLAP + 18.0,
-    right: 18.0,
-    bottom: 18.0,
-    left: 18.0,
+use amane::{
+    Button, Center, Color, Column, End, Full, Horizontal, InputArea, Key, Keyboard, Layer,
+    LayerWindow, Margin, Monitor, Padding, Parent, Pointer, Rectangle, Row, Service, Shadow,
+    Stack, Text, Vertical, Widget, Zone, children,
 };
 
-const INNER_HEIGHT: f32 = HEIGHT - PADDING.top - PADDING.bottom;
+use super::Overlay;
+use crate::fonts;
+use crate::lock_screen::Curtain;
 
-const GAP: f32 = 14.0;
+const MAX_PANEL_WIDTH: f32 = 560.0;
+const HEADER_HEIGHT: f32 = 36.0;
+const PAD_X: f32 = 22.0;
+const PAD_TOP: f32 = 6.0;
+const PAD_BOTTOM: f32 = 18.0;
+const SECTION_GAP: f32 = 16.0;
+const PANEL_RADIUS: f32 = 28.0;
 
-const FADERS_WIDTH: f32 = 120.0;
-const CARD_RADIUS: f32 = 20.0;
+// translucent dark frosted glass over Hyprland's blur layer
+const PANEL_BG: Color = Color::rgba(0x06, 0x06, 0x09, 214);
+const HEADER_BG: Color = Color::rgba(0x00, 0x00, 0x00, 232);
+const PANEL_BORDER: Color = Color::rgba(0xff, 0xff, 0xff, 26);
+const DOWNLOAD_BLUE: Color = Color::rgb(0x0a, 0x84, 0xff);
+const DOWNLOAD_ICON: &str = "󰇚";
 
-const VOLUME_ICON: &str = "󰕾";
-const MICROPHONE_ICON: &str = "󰍬";
+const SATELLITE_TOP: f32 = 42.0;
 
-// none while fully hidden
-pub fn view(overlay: &Overlay, theme: &Theme, screen: Region) -> Option<PanelView> {
-    let progress = overlay.control_center.progress.value();
-
-    if progress <= 0.001 {
-        return None;
-    }
-
-    let width = MAX_WIDTH.min(screen.width - 64.0);
-
-    let x = (screen.width - width) / 2.0;
-
-    let hidden = -(HEIGHT + HIDDEN_MARGIN);
-
-    let y = -EDGE_OVERLAP + hidden * (1.0 - progress);
-
-    let blob = Blob::new(x, y, width, HEIGHT)
-        .radius(RADIUS)
-        .child(content(overlay, theme, width));
-
-    let input = Region {
-        x,
-        y,
-        width,
-        height: HEIGHT,
-    };
-
-    // fully out it hangs from the top edge, and its melted corners spread a little past its sides
-    let reach = Region {
-        x: x - liquid::CONNECTION,
-        y: 0.0,
-        width: width + liquid::CONNECTION * 2.0,
-        height: -EDGE_OVERLAP + HEIGHT + liquid::CONNECTION,
-    };
-
-    Some(PanelView { blob, input, reach })
+thread_local! {
+    static SINKS_OPEN: Cell<bool> = const { Cell::new(false) };
+    static CALENDAR_OPEN: Cell<bool> = const { Cell::new(false) };
 }
 
-fn content(overlay: &Overlay, theme: &Theme, width: f32) -> Rectangle {
-    let card_width = width - PADDING.left - PADDING.right - FADERS_WIDTH - GAP;
+pub fn on_open() {
+    SINKS_OPEN.set(false);
+    CALENDAR_OPEN.set(false);
+    hardware::refresh();
+}
 
-    let row = Row::new(children![faders(theme), media::view(overlay, theme, card_width, INNER_HEIGHT)]).gap(GAP);
+pub fn view(monitor: &Monitor) -> LayerWindow {
+    let overlay = Overlay::read();
+    let progress = overlay.control_center.progress.value();
+    let shown = overlay.control_center.shown;
+
+    if progress <= 0.001 {
+        return hidden_window();
+    }
+
+    let sinks_open = SINKS_OPEN.get();
+    let calendar_open = CALENDAR_OPEN.get();
+
+    let side_pad = satellites::SIZE + satellites::SIDE_GAP;
+    let panel_width = MAX_PANEL_WIDTH.min((monitor.width as f32 - side_pad * 2.0 - 24.0).max(380.0));
+    let inner_width = panel_width - PAD_X * 2.0;
+
+    let mut sections: Vec<Box<dyn Widget>> = Vec::new();
+
+    sections.push(Box::new(sliders::view(inner_width, sinks_open, || {
+        let next = !SINKS_OPEN.get();
+        if next {
+            hardware::refresh_sinks();
+            CALENDAR_OPEN.set(false);
+        }
+        SINKS_OPEN.set(next);
+        // nudge overlay revision so the panel redraws immediately
+        let _ = Overlay::write();
+    })));
+
+    let mut extra_h = 0.0;
+
+    if sinks_open {
+        let picker_h = sliders::sink_picker_height();
+        extra_h += SECTION_GAP + picker_h;
+        sections.push(Box::new(sliders::sink_picker(inner_width, || {
+            SINKS_OPEN.set(false);
+            let _ = Overlay::write();
+        })));
+    }
+
+    sections.push(Box::new(media_card::view(&overlay, inner_width)));
+
+    sections.push(Box::new(quick_actions::view(
+        inner_width,
+        calendar_open,
+        || {
+            let next = !CALENDAR_OPEN.get();
+            if next {
+                SINKS_OPEN.set(false);
+            }
+            CALENDAR_OPEN.set(next);
+            let _ = Overlay::write();
+        },
+    )));
+
+    if calendar_open {
+        extra_h += SECTION_GAP + calendar_drawer::HEIGHT;
+        sections.push(Box::new(calendar_drawer::view(&overlay, inner_width)));
+    }
+
+    drop(overlay);
+
+    let body_h = PAD_TOP
+        + sliders::ROW_HEIGHT
+        + SECTION_GAP
+        + media_card::HEIGHT
+        + SECTION_GAP
+        + quick_actions::HEIGHT
+        + extra_h
+        + PAD_BOTTOM;
+
+    let panel_height = HEADER_HEIGHT + body_h;
+
+    let side_col_h = satellites::SIZE * 3.0 + satellites::GAP * 2.0;
+    let bottom_row_w = satellites::SIZE * 2.0 + satellites::GAP;
+    let win_width = panel_width + side_pad * 2.0;
+    let win_height = panel_height
+        .max(SATELLITE_TOP + side_col_h)
+        + satellites::BOTTOM_GAP
+        + satellites::SIZE
+        + 14.0;
+
+    let panel_slide = -(panel_height + 16.0) * (1.0 - progress);
+    let sat_opacity = ((progress - 0.15) / 0.85).clamp(0.0, 1.0);
+    let sat_slide = -18.0 * (1.0 - progress);
+
+    let header = notch_header(panel_width);
+
+    let body = Rectangle::new()
+        .width(panel_width)
+        .height(body_h)
+        .padding(Padding {
+            top: PAD_TOP,
+            right: PAD_X,
+            bottom: PAD_BOTTOM,
+            left: PAD_X,
+        })
+        .child(Column::new(sections).gap(SECTION_GAP));
+
+    let panel = Rectangle::new()
+        .width(panel_width)
+        .height(panel_height)
+        .radius_top_left(0.0)
+        .radius_top_right(0.0)
+        .radius_bottom_left(PANEL_RADIUS)
+        .radius_bottom_right(PANEL_RADIUS)
+        .fill(PANEL_BG)
+        .border(1.0, PANEL_BORDER)
+        .shadow(
+            Shadow::drop(Color::BLACK)
+                .opacity(0.45)
+                .blur(26.0)
+                .offset(0.0, 10.0),
+        )
+        .clip()
+        .child(Column::new(children![header, body]).gap(0.0))
+        .translate(side_pad, panel_slide);
+
+    let left_sats = Rectangle::new()
+        .width(satellites::SIZE)
+        .height(side_col_h)
+        .opacity(sat_opacity)
+        .child(satellites::left_column())
+        .translate(0.0, SATELLITE_TOP + sat_slide);
+
+    let right_sats = Rectangle::new()
+        .width(satellites::SIZE)
+        .height(side_col_h)
+        .opacity(sat_opacity)
+        .child(satellites::right_column())
+        .translate(side_pad + panel_width + satellites::SIDE_GAP, SATELLITE_TOP + sat_slide);
+
+    let bottom_x = side_pad + (panel_width - bottom_row_w) / 2.0;
+    let bottom_y = panel_height + satellites::BOTTOM_GAP + panel_slide;
+    let bottom_sats = Rectangle::new()
+        .width(bottom_row_w)
+        .height(satellites::SIZE)
+        .opacity(sat_opacity)
+        .child(satellites::bottom_row())
+        .translate(bottom_x, bottom_y);
+
+    let input_regions = if shown {
+        vec![
+            InputArea {
+                x: side_pad as i32,
+                y: 0,
+                width: panel_width.ceil() as i32,
+                height: panel_height.ceil() as i32,
+            },
+            InputArea {
+                x: 0,
+                y: SATELLITE_TOP as i32,
+                width: satellites::SIZE.ceil() as i32,
+                height: side_col_h.ceil() as i32,
+            },
+            InputArea {
+                x: (side_pad + panel_width + satellites::SIDE_GAP) as i32,
+                y: SATELLITE_TOP as i32,
+                width: satellites::SIZE.ceil() as i32,
+                height: side_col_h.ceil() as i32,
+            },
+            InputArea {
+                x: bottom_x as i32,
+                y: (panel_height + satellites::BOTTOM_GAP) as i32,
+                width: bottom_row_w.ceil() as i32,
+                height: satellites::SIZE.ceil() as i32,
+            },
+        ]
+    } else {
+        Vec::new()
+    };
+
+    let left_margin = ((monitor.width as f32 - win_width) / 2.0).max(0.0) as i32;
+
+    LayerWindow::new()
+        .width(win_width)
+        .height(win_height)
+        .align_vertical(Vertical::Top)
+        .align_horizontal(Horizontal::Left)
+        .margin(Margin {
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: left_margin,
+        })
+        .layer(Layer::Overlay)
+        .space(Zone::Ignore)
+        .keyboard(if shown {
+            Keyboard::OnDemand
+        } else {
+            Keyboard::None
+        })
+        .on_key(key_pressed)
+        .namespace("amane-notch")
+        .input_region(input_regions)
+        .child(
+            Rectangle::new()
+                .width(Parent)
+                .height(Parent)
+                .opacity(Curtain::read().items.value())
+                .child(Stack::new(children![panel, left_sats, right_sats, bottom_sats])),
+        )
+}
+
+fn notch_header(width: f32) -> Rectangle {
+    let download_btn = Rectangle::new()
+        .width(34.0)
+        .height(22.0)
+        .radius(Full)
+        .fill(DOWNLOAD_BLUE)
+        .cursor(Pointer)
+        .on_click(|button| {
+            if button == Button::Left {
+                hardware::open_downloads();
+                Overlay::write().control_center.hide();
+            }
+        })
+        .align_child(Center, Center)
+        .child(
+            Text::new(DOWNLOAD_ICON)
+                .size(13.0)
+                .font(fonts::NERD)
+                .tight()
+                .color(Color::WHITE),
+        );
 
     Rectangle::new()
         .width(width)
-        .height(HEIGHT)
-        .padding(PADDING)
-        .on_hover(Overlay::hover_control_center)
-        .child(row)
+        .height(HEADER_HEIGHT)
+        .fill(HEADER_BG)
+        .cursor(Pointer)
+        .on_click(|button| {
+            if button == Button::Left {
+                Overlay::write().control_center.hide();
+            }
+        })
+        .padding(Padding {
+            top: 4.0,
+            right: PAD_X,
+            bottom: 0.0,
+            left: PAD_X,
+        })
+        .align_child(End, Center)
+        .child(Row::new(children![download_btn]).align(Center))
 }
 
-fn faders(theme: &Theme) -> Rectangle {
-    let audio = Audio::read();
+fn hidden_window() -> LayerWindow {
+    LayerWindow::new()
+        .width(1.0)
+        .height(1.0)
+        .align_vertical(Vertical::Top)
+        .layer(Layer::Overlay)
+        .space(Zone::Ignore)
+        .namespace("amane-notch")
+        .click_through()
+        .visible(false)
+        .child(Rectangle::new().width(Parent).height(Parent).fill(Color::TRANSPARENT))
+}
 
-    let volume = fader::Fader {
-        icon: VOLUME_ICON,
-        level: audio.volume(),
-        muted: audio.muted(),
-        set: Audio::set_volume,
-        toggle_mute: Audio::toggle_mute,
-    };
+pub fn key_pressed(key: Key) {
+    if key != Key::Escape {
+        return;
+    }
 
-    let microphone = fader::Fader {
-        icon: MICROPHONE_ICON,
-        level: audio.microphone_volume(),
-        muted: audio.microphone_muted(),
-        set: Audio::set_microphone_volume,
-        toggle_mute: Audio::toggle_microphone_mute,
-    };
+    if SINKS_OPEN.get() {
+        SINKS_OPEN.set(false);
+        let _ = Overlay::write();
+        return;
+    }
 
-    let row = Row::new(children![
-        fader::view(volume, theme, INNER_HEIGHT - 12.0),
-        fader::view(microphone, theme, INNER_HEIGHT - 12.0),
-    ])
-    .gap(4.0);
+    if CALENDAR_OPEN.get() {
+        CALENDAR_OPEN.set(false);
+        let _ = Overlay::write();
+        return;
+    }
 
-    Rectangle::new()
-        .width(FADERS_WIDTH)
-        .height(INNER_HEIGHT)
-        .radius(CARD_RADIUS)
-        .fill(theme.surface)
-        .align_child(Center, Center)
-        .child(row)
+    Overlay::write().control_center.hide();
 }
 
 // "toggle", "show" or "hide"

@@ -196,19 +196,56 @@ fn current_kind() -> Kind {
 }
 
 fn handle_click(button: Button, kind: &Kind) {
-    if button == Button::Right {
-        Overlay::toggle_control_center();
-        return;
-    }
-
     match kind {
-        Kind::Recording(_) => Overlay::toggle_utility_page(Page::Record),
-        Kind::Countdown(_) => timers::clear_countdown(),
-        Kind::Stopwatch(_) => timers::toggle_stopwatch(),
-        Kind::Timer(_) => pomodoro::toggle(),
-        Kind::GameMode => toggles::toggle_game_mode(),
-        Kind::Alarm(_) => timers::set_alarm("off"),
-        Kind::Media { .. } => Media::play_pause(),
+        Kind::Recording(_) => {
+            if button == Button::Right {
+                Overlay::toggle_control_center();
+            } else {
+                Overlay::toggle_utility_page(Page::Record);
+            }
+        }
+        Kind::Countdown(_) => {
+            if button == Button::Right {
+                Overlay::toggle_control_center();
+            } else {
+                timers::clear_countdown();
+            }
+        }
+        Kind::Stopwatch(_) => {
+            if button == Button::Right {
+                Overlay::toggle_control_center();
+            } else {
+                timers::toggle_stopwatch();
+            }
+        }
+        Kind::Timer(_) => {
+            if button == Button::Right {
+                Overlay::toggle_control_center();
+            } else {
+                pomodoro::toggle();
+            }
+        }
+        Kind::GameMode => {
+            if button == Button::Right {
+                Overlay::toggle_control_center();
+            } else {
+                toggles::toggle_game_mode();
+            }
+        }
+        Kind::Alarm(_) => {
+            if button == Button::Right {
+                Overlay::toggle_control_center();
+            } else {
+                timers::set_alarm("off");
+            }
+        }
+        Kind::Media { .. } => {
+            if button == Button::Right || button == Button::Middle {
+                Media::play_pause();
+            } else {
+                Overlay::toggle_control_center();
+            }
+        }
         Kind::Idle => Overlay::toggle_control_center(),
     }
 }
@@ -315,11 +352,8 @@ fn art_badge(art: &str, theme: &Theme) -> Rectangle {
         .radius(4.0)
         .clip();
 
-    let local = art.strip_prefix("file://");
-
-    if let Some(path) = local
-        && !path.is_empty()
-        && std::path::Path::new(path).is_file()
+    if let Some(path) = crate::overlay::control_center::art::path(art)
+        && Image::loaded(&path)
     {
         return base.fill(Image::cover(path).thumbnail(28, 28));
     }
