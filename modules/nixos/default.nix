@@ -1,6 +1,7 @@
 { ... }:
 {
   imports = [
+    ./android.nix
     ./audio.nix
     ./bluetooth.nix
     ./desktop/gnome/default.nix
