@@ -106,6 +106,7 @@
         "networkmanager"
         "wheel"
         "docker"
+        "adbusers"
       ];
     };
   };
@@ -166,6 +167,7 @@
   modules = {
     common.packages.enable = true;
     nixos = {
+      android.enable = true;
       docker.enable = true;
       fonts.enable = true;
       gaming.enable = true;
