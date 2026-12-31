@@ -54,12 +54,6 @@ pub fn view(theme: &Theme, max_width: f32) -> Rectangle {
     let kind = current_kind();
     let hovered = HOVERED.get();
 
-    // Don't draw a dead black block on the menu bar when nothing is active;
-    // only appear for media, recording, timer, stopwatch, alarm, or Game Mode.
-    if matches!(kind, Kind::Idle) {
-        return Rectangle::new().width(1.0).height(1.0);
-    }
-
     let peek = hovered;
 
     let limit = max_width.min(MAX_PEEK_WIDTH).max(IDLE_WIDTH);
