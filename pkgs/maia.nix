@@ -11,6 +11,8 @@
   libxcb,
   fontconfig,
   icu,
+  symlinkJoin,
+  writeTextDir,
 }:
 let
   # Loaded dynamically at runtime via dlopen rather than listed as DT_NEEDED.
@@ -70,6 +72,31 @@ stdenv.mkDerivation (finalAttrs: {
     wrapProgram "$out/bin/maia" \
       --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath loadedLibraries}
   '';
+
+  passthru = {
+    fileChooserPortal = symlinkJoin {
+      name = "maia-file-chooser-portal";
+      paths = [
+        (writeTextDir "share/xdg-desktop-portal/portals/maia.portal" ''
+          [portal]
+          DBusName=org.freedesktop.impl.portal.desktop.maia
+          Interfaces=org.freedesktop.impl.portal.FileChooser;
+        '')
+        (writeTextDir "share/dbus-1/services/org.freedesktop.impl.portal.desktop.maia.service" ''
+          [D-BUS Service]
+          Name=org.freedesktop.impl.portal.desktop.maia
+          Exec=${lib.getExe finalAttrs.finalPackage} --portal
+        '')
+      ];
+    };
+    fileManagerService =
+      writeTextDir "share/dbus-1/services/io.github.yappologistic.Maia.FileManager1.service"
+        ''
+          [D-BUS Service]
+          Name=org.freedesktop.FileManager1
+          Exec=${lib.getExe finalAttrs.finalPackage} --fm1
+        '';
+  };
 
   meta = {
     description = "Fast, keyboard-first file manager with built-in previews";

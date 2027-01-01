@@ -28,10 +28,10 @@ code reference because it uses the same `amane` framework.
 | Spotlight removed | `config/amane/src/bar/system.rs`, `settings/`, `config/amane/settings` | No bar Spotlight icon; Vicinae is the launcher |
 | Suzuha features | `config/amane/src/{mixer,devices,...}` | Per-app mixer, USB notifications, Neovim palette, oklch helpers |
 | Wallpaper/lock ownership | `config/hypr/{autostart.lua,hypridle.conf,keybindings.lua}`, `config/swaync/config.json` | amane owns wallpaper and lock; hyprpaper/hyprlock removed |
-| File managers | `home/file-managers.nix`, `pkgs/strata.nix`, `pkgs/maia.nix` | Strata (default + portal + FileManager1) and Maia (secondary) |
+| File managers | `home/file-managers.nix`, `pkgs/maia.nix` | Maia (default + portal + FileManager1) |
 | Neovim palette | `config/nvim/lua/kiyo/utils/amane.lua`, `plugins/colorscheme.lua` | Opt-in Catppuccin palette from amane wallpaper colors |
 | amane upgrade | `flake.nix`, `flake.lock`, `home/amane.nix` | amane input moved to 0.1.3; module cleaned up |
-| NixOS services | `modules/nixos/desktop/hyprland.nix`, `modules/nixos/nix.nix` | GVfs enabled, Strata cache substituter added |
+| NixOS services | `modules/nixos/desktop/hyprland.nix` | GVfs enabled |
 
 ## 1. Liquid-glass top bar
 
@@ -240,71 +240,42 @@ picker, pomodoro, notification toast and power menu. Fixes applied:
   app label falls back to the OS name (`NixOS`), and the launcher, power menu
   and notification toast intentionally overlap the screen edges.
 
-## 3. File managers: Strata and Maia
+## 3. File manager: Maia
 
-Both are installed through `home/file-managers.nix`, enabled on `terminator` with
-`desktop.fileManagers.enable = true`. The module imports Strata's upstream
-Home Manager module (`inputs.strata.homeModules.default`) and guards all
-configuration behind `pkgs.stdenv.hostPlatform.isLinux`, so the macOS host
-(`coffee`) still evaluates `home/default.nix` unchanged.
+Maia is installed through `home/file-managers.nix`, enabled on `terminator` with
+`desktop.fileManagers.enable = true`. All configuration is guarded behind
+`pkgs.stdenv.hostPlatform.isLinux`, so the macOS host (`coffee`) still evaluates
+`home/default.nix` unchanged.
 
-### Strata (primary)
-
-[lgse/strata](https://github.com/lgse/strata) is a GPU-rendered (Rune)
-keyboard-first file manager with Miller-column, icon and list views, fuzzy
-search, archive support and rich Quick Look-style previews.
-
-- **Packaging**: `pkgs/strata.nix` packages the official prebuilt release
-  `strata-1.5.1-x86_64-unknown-linux-gnu.tar.gz` rather than building the Rust
-  workspace (upstream v1.5.1 predates Nix modules; the flake input tracks
-  `main` at `bd2e8f3d...` for the module only). The derivation installs the
-  binary, plugins, desktop file, icon, portal, FileManager1 D-Bus service,
-  licenses, wraps runtime helpers, sets sandbox/GDK-pixbuf environment, and
-  exposes `passthru.fileChooserPortal` / `fileManagerService` for the module.
-  Its `meta.license` includes the UnRAR redistributable license because the
-  bundled release includes UnRAR support.
-- **Module settings**:
-  - `programs.strata.package = pkgs.strata`
-  - `fileChooserPortal.enable = true` — Registers
-    `org.freedesktop.impl.portal.FileChooser = strata;*`, so GTK/portal apps'
-    Open/Save dialogs use Strata's chooser.
-  - `fileManagerService.enable = true` — Registers
-    `org.freedesktop.FileManager1`, so "Show in folder" from other apps opens
-    Strata.
-  - `defaultFileManager = true` — inode/directory (folder) mime handler.
-- **Previews**: press `Space` or `F3` for the built-in quick preview; rich
-  native previews cover Markdown (including tables), HTML, images/GIF/WebP/
-  RAW, PDFs, audio, video, text/code with highlighting, archives and bundled
-  Luau preview plugins. `Shift + F3` is the full-window preview action per
-  upstream docs. Previews are drawn in-app, so they work without a separate
-  Quick Look service.
-- **Shortcut**: `SUPER + E` (file manager variable in
-  `config/hypr/keybindings.lua`).
-
-### Maia (secondary)
+### Maia
 
 [yappologistic/Maia](https://github.com/yappologistic/Maia) is a fast,
 keyboard-first file manager with built-in previews and a command palette.
 There is no upstream Nix package or flake, so `pkgs/maia.nix` packages the
 `0.8.1` Linux x86_64 release tarball (`autoPatchelfHook` handles the small
 runtime libc dependency), installs the `maia` binary, desktop file (with an
-absolute `Exec=`), icon and metainfo. It is installed via
-`home.packages = [ pkgs.maia ];` but is not the folder MIME handler.
+absolute `Exec=`), icon and metainfo, and exposes `passthru.fileChooserPortal`
+and `passthru.fileManagerService`.
 
+- **Module settings**:
+  - `xdg.mimeApps.defaultApplications."inode/directory" = [ "io.github.yappologistic.Maia.desktop" ]`
+  - `xdg.portal.config.common."org.freedesktop.impl.portal.FileChooser" = "maia;*"` —
+    Open/Save dialogs in portal-aware apps use Maia's picker.
+  - `xdg.dataFile."dbus-1/services/io.github.yappologistic.Maia.FileManager1.service"` —
+    Registers `org.freedesktop.FileManager1`, so "Show in folder" from other apps
+    opens Maia.
 - **Previews**: `Space`, `F3` or `Shift + F3` for preview modes built into
   Maia.
-- **Shortcut**: `SUPER + SHIFT + E`.
+- **Shortcut**: `SUPER + E` (file manager variable in
+  `config/hypr/keybindings.lua`).
 
 ### Supporting services
 
 - `modules/nixos/desktop/hyprland.nix` enables `services.gvfs.enable = true`,
-  which supplies trash, recent files and network/SFTP/SMB mounts for Strata,
+  which supplies trash, recent files and network/SFTP/SMB mounts for Maia,
   GTK and portal file dialogs. `services.udisks2` is enabled via the desktop stack (`gvfs`/`plasma6`).
-- `modules/nixos/nix.nix` adds `https://strata.cachix.org` and its public key
-  as extra substituter/key so Strata source builds (if ever needed) can use
-  the cache.
-- `home/thunar.nix` (dead Thunar module) was deleted so there is no stale file
-  manager configuration.
+- `home/thunar.nix` (dead Thunar module) and `pkgs/strata.nix` were deleted so
+  there is no stale file manager configuration.
 
 ## 4. Nix integration and cleanup
 
@@ -339,8 +310,7 @@ The flake input `amane` was bumped from 0.1.2 to `0.1.3`
 | --- | --- |
 | `ALT + SPACE` | Vicinae toggle |
 | `SUPER + V` | Vicinae clipboard history |
-| `SUPER + E` | Strata |
-| `SUPER + SHIFT + E` | Maia |
+| `SUPER + E` | Maia |
 | `SUPER + SHIFT + L` | amane lock |
 | `SUPER + SHIFT + W` | amane wallpaper picker |
 | `SUPER + SHIFT + M` | per-app mixer |
@@ -360,9 +330,8 @@ Useful commands from the repo root:
 # Evaluate everything (fast, no builds)
 nix flake check --no-build path:/home/harsh/dotfiles
 
-# Build the release file manager packages
-nix build --no-link --impure --expr 'let f = builtins.getFlake "path:/home/harsh/dotfiles"; o = import /home/harsh/dotfiles/overlays { inputs = f.inputs; }; pkgs = import f.inputs.nixpkgs { system = "x86_64-linux"; overlays = [ o.additions o.modifications ]; config.allowUnfree = true; }; in pkgs.strata'
-nix build --no-link --impure --expr 'let f = builtins.getFlake "path:/home/harsh/dotfiles"; o = import /home/harsh/dotfiles/overlays { inputs = f.inputs; }; pkgs = import f.inputs.nixpkgs { system = "x86_64-linux"; overlays = [ o.additions o.modifications ]; config.allowUnfree = true; }; in pkgs.maia'
+# Build the release file manager package
+nix build --no-link --impure --expr 'let f = builtins.getFlake "path:/home/grax/dotfiles"; o = import /home/grax/dotfiles/overlays { inputs = f.inputs; }; pkgs = import f.inputs.nixpkgs { system = "x86_64-linux"; overlays = [ o.additions o.modifications ]; config.allowUnfree = true; }; in pkgs.maia'
 
 # Check the Home Manager/NixOS wiring on terminator
 nix eval --json --impure --expr 'let f = builtins.getFlake "path:/home/grax/dotfiles"; h = f.homeConfigurations."grax@terminator".config; in { mime = h.xdg.mimeApps.defaultApplications."inode/directory" or null; portal = h.xdg.portal.config.common or {}; portals = map (p: p.name or "?") h.xdg.portal.extraPortals; }'
@@ -392,15 +361,15 @@ or open a fresh session.
 - **Mac-style single menu bar only.** There is no global application menu
   (File/Edit/View…) because amane has no AT-SPI menu bridge; the bar shows the
   active window title/app instead.
-- **Previews are per-app.** There is no system-wide Quick Look daemon; Strata
-  and Maia each provide in-app previews (Space/F3), and GTK/portal apps use
-  Strata's file chooser for open/save dialogs.
+- **Previews are per-app.** There is no system-wide Quick Look daemon; Maia
+  provides in-app previews (Space/F3) and serves as the file chooser portal for
+  open/save dialogs.
 - **No generated icon theme.** Papirus/Amandine generation from suzuha is not
   enabled; see above.
 - **SwayOSD stays.** amane has no volume/brightness OSD, only the utility
   slider, so `swayosd` remains enabled and bound to the media/function keys.
-- **Linux only file managers.** Strata and Maia are gated to Linux; the
-  macOS `coffee` host does not install them.
+- **Linux only file manager.** Maia is gated to Linux; the
+  macOS `coffee` host does not install it.
 - **Lock screen recovery.** As with suzuha: if amane crashes while the session
   is locked, the compositor keeps the lock (Wayland session-lock semantics).
   With Hyprland 0.57 the crash fallback can be cleared with

@@ -833,22 +833,6 @@
     },
     "nixpkgs_7": {
       "locked": {
-        "lastModified": 1795761588,
-        "narHash": "sha256-lyvlcjA/bJySrgwKiEoIYFNkDJM6aOck6/9gGRm9He4=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "78cc855faf4382e44b781c23bf9f456b924ef0e2",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "nixos-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs_8": {
-      "locked": {
         "lastModified": 1794042290,
         "narHash": "sha256-ziZn2PvCJE5JEEpqTdxXwJpPB+L3YqoCpTAMCzyaP3U=",
         "owner": "NixOS",
@@ -925,7 +909,6 @@
         "rex": "rex",
         "sops-nix": "sops-nix",
         "spicetify-nix": "spicetify-nix",
-        "strata": "strata",
         "vicinae": "vicinae",
         "vicinae-extensions": "vicinae-extensions",
         "zen-browser": "zen-browser"
@@ -991,24 +974,6 @@
       "original": {
         "owner": "Gerg-L",
         "repo": "spicetify-nix",
-        "type": "github"
-      }
-    },
-    "strata": {
-      "inputs": {
-        "nixpkgs": "nixpkgs_7"
-      },
-      "locked": {
-        "lastModified": 1798529122,
-        "narHash": "sha256-JHVZDMLTv7UoVca33pAyYhB2kSwXgM4N9ruj+Mq8oHA=",
-        "owner": "lgse",
-        "repo": "strata",
-        "rev": "bd2e8f3dfeedfc711dbd03b6c9c71f4bdc4405b9",
-        "type": "github"
-      },
-      "original": {
-        "owner": "lgse",
-        "repo": "strata",
         "type": "github"
       }
     },
@@ -1096,7 +1061,7 @@
     },
     "vicinae": {
       "inputs": {
-        "nixpkgs": "nixpkgs_8",
+        "nixpkgs": "nixpkgs_7",
         "numen": "numen",
         "soulver-cpp": "soulver-cpp",
         "systems": "systems_3"

@@ -522,7 +522,7 @@ fn glyph_for(class: &str) -> &'static str {
         "󰆍"
     } else if class.contains("chrome") || class.contains("firefox") || class.contains("zen") {
         "󰖟"
-    } else if class.contains("maia") || class.contains("strata") || class.contains("thunar") {
+    } else if class.contains("maia") || class.contains("thunar") {
         "󰉋"
     } else if class.contains("spotify") || class.contains("music") {
         "󰓇"

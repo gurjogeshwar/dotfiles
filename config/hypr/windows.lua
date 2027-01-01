@@ -38,6 +38,11 @@ hl.window_rule({
 
 -- Float and center file pickers
 hl.window_rule({
+  match = { class = "^(io\\.github\\.yappologistic\\.Maia\\.Picker)$" },
+  float = true,
+  center = true,
+})
+hl.window_rule({
   match = { class = "xdg-desktop-portal-gtk", title = "^(Open.*Files?|Save.*Files?)" },
   float = true,
 })

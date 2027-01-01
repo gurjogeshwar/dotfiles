@@ -35,12 +35,10 @@ lib.mkModule {
         ];
         extra-substituters = [
           "https://vicinae.cachix.org"
-          "https://strata.cachix.org"
           "https://cache.lantian.pub/lantian"
         ];
         extra-trusted-public-keys = [
           "vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc="
-          "strata.cachix.org-1:XQpDy5O4pFmh+obrlLbSOyYdUetActO5nHEb6RjitJk="
           "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
         ];
         trusted-users = [

@@ -123,8 +123,7 @@ bindings added in `config/hypr/keybindings.lua`:
 | Shortcut | Action |
 | --- | --- |
 | `ALT + SPACE` | Toggle Vicinae |
-| `SUPER + E` | Strata file manager |
-| `SUPER + SHIFT + E` | Maia file manager |
+| `SUPER + E` | Maia file manager |
 | `SUPER + SHIFT + L` | Lock with amane |
 | `SUPER + SHIFT + W` | Wallpaper picker |
 | `SUPER + SHIFT + M` | Per-app mixer |
@@ -139,24 +138,18 @@ IPC targets (see `src/main.rs`): `launcher` (`toggle`, `show`, `hide`,
 ## File managers and macOS-like previews
 
 `home/file-managers.nix` (opt-in via `desktop.fileManagers.enable = true`;
-enabled on `terminator`) configures Linux-only file managers without affecting the
-Darwin host:
+enabled on `terminator`) configures Linux-only file management without affecting
+the Darwin host:
 
-- **Strata 1.5.1** is the default folder handler (`inode/directory`), answers
+- **Maia 0.8.1** is the default folder handler (`inode/directory`), answers
   `org.freedesktop.FileManager1` ("Show in folder"), and provides the
-  `org.freedesktop.impl.portal.FileChooser` portal with fallback backends.
-  Its upstream Home Manager module comes from the `strata` flake input; the
-  package is the official prebuilt release wrapped in `pkgs/strata.nix` so
-  profile switches do not rebuild the Rust workspace. Preview with `Space`
-  or `F3` (press `Shift + F3`/full-window action per upstream docs); rich
-  native previews cover Markdown, HTML, images/GIF/WebP/RAW, PDF, audio,
-  video, archives and bundled Luau plugins.
-- **Maia 0.8.1** is installed as a secondary keyboard-first file manager via
-  `pkgs/maia.nix` (no upstream Nix package). Preview with `Space`, `F3` or
-  `Shift + F3`; it also has built-in preview editing and a command palette.
+  `org.freedesktop.impl.portal.FileChooser` portal with fallback backends. It
+  is packaged from the official prebuilt release in `pkgs/maia.nix` (no
+  upstream Nix package). Preview with `Space`, `F3` or `Shift + F3`; it also
+  has built-in preview editing and a command palette.
 - `modules/nixos/desktop/hyprland.nix` enables `services.gvfs` for trash,
-  recent files and network/SFTP/SMB mounts used by Strata and GTK/portal
-  apps. `udisks2` is enabled via the desktop stack (`gvfs`/`plasma6`).
+  recent files and network/SFTP/SMB mounts used by Maia and GTK/portal apps.
+  `udisks2` is enabled via the desktop stack (`gvfs`/`plasma6`).
 
 ## Keeping the look
 
